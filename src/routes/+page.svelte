@@ -1,40 +1,46 @@
 <script lang="ts">
-	import ExperienceTimeline from '$lib/components/sections/ExperienceTimeline.svelte';
-	import CardDeck from '$lib/components/sections/CardDeck.svelte';
-	import Marquee from '$lib/components/Marquee.svelte';
-	import Hero from '$lib/components/sections/Hero.svelte';
+	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import ContactCTA from '$lib/components/sections/ContactCTA.svelte';
+	import { languages, languageNames, preferredLanguage, saveLanguage } from '$lib/i18n/languages';
+	import { localizedPath } from '$lib/i18n/paths';
+
+	onMount(() => {
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- localizedPath wraps SvelteKit resolve.
+		void goto(localizedPath(preferredLanguage()) + location.search + location.hash, {
+			replaceState: true
+		});
+	});
 </script>
 
-<Seo />
+<Seo languageSelector />
 
-<main class="portfolio-page">
-	<Hero />
-	<CardDeck />
-</main>
-
-<Marquee />
-<ExperienceTimeline />
-<ContactCTA />
+<div class="container language-selection">
+	<h1>Nacho Colorado</h1>
+	<p>Choose a language / <span lang="es">Elige un idioma</span></p>
+	<!-- eslint-disable svelte/no-navigation-without-resolve -- localizedPath wraps SvelteKit resolve. -->
+	<div class="languages">
+		{#each languages as language (language)}
+			<a href={localizedPath(language)} lang={language} onclick={() => saveLanguage(language)}>
+				{languageNames[language]}
+			</a>
+		{/each}
+	</div>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
+</div>
 
 <style>
-    .portfolio-page {
-        min-height: calc(100dvh - var(--header-height));
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        align-items: center;
-        background-color: var(--bg-primary);
-        background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
-        background-size: 24px 24px;
-        padding: 2.5rem 2rem 0 2rem;
-        position: relative;
-    }
-
-    @media (max-width: 900px) {
-        .portfolio-page {
-            padding: 1rem 1rem 0 1rem;
-        }
-    }
+	.language-selection {
+		padding-block: 4rem;
+		text-align: center;
+	}
+	.languages {
+		display: flex;
+		justify-content: center;
+		gap: 1.5rem;
+	}
+	.languages a {
+		color: inherit;
+		font-weight: 700;
+	}
 </style>

@@ -5,7 +5,18 @@
 	import Header from '$lib/components/navigation/Header.svelte';
 	import Footer from '$lib/components/navigation/Footer.svelte';
 	import Matomo from '$lib/analytics/Matomo.svelte';
-	import { PUBLIC_MATOMO_SITE_ID, PUBLIC_MATOMO_URL } from '$env/static/public';
+	import { analyticsUrl, analyticsSiteId } from '$lib/analytics/preference';
+	import { browser } from '$app/environment';
+	import { page } from '$app/state';
+	import { isLanguage, languageFromPath } from '$lib/i18n/languages';
+	import type { Snippet } from 'svelte';
+
+	const { children }: { children: Snippet } = $props();
+	const language = $derived(languageFromPath(page.url.pathname));
+
+	$effect(() => {
+		document.documentElement.lang = language;
+	});
 </script>
 
 <svelte:head>
@@ -28,15 +39,31 @@
 		sizes="180x180"
 		href="/apple-touch-icon.png"
 	/>
-	<link rel="manifest" href="/site.webmanifest" />
+	<link rel="manifest" href={`/${language}/site.webmanifest`} />
 </svelte:head>
 
-<Matomo matomoUrl={PUBLIC_MATOMO_URL} siteId={PUBLIC_MATOMO_SITE_ID} />
+{#if browser && isLanguage(page.params.lang) && analyticsUrl && analyticsSiteId}
+	<Matomo matomoUrl={analyticsUrl} siteId={analyticsSiteId} />
+{/if}
 
+<a class="skip-link" href="#main-content">{language === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
 <Header />
 
-<main>
-	<slot />
+<main id="main-content" tabindex="-1">
+	{@render children()}
 </main>
 
 <Footer />
+
+<style>
+	.skip-link {
+		position: fixed;
+		inset: 0.5rem auto auto 0.5rem;
+		z-index: 101;
+		padding: 0.75rem 1rem;
+		background: white;
+		color: var(--text-primary);
+		transform: translateY(-150%);
+	}
+	.skip-link:focus { transform: none; }
+</style>

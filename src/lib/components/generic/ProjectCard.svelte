@@ -4,6 +4,7 @@
 	import type { ResolvedPathname } from '$app/types';
 
 	interface Props {
+		projectName: string;
 		logoSrc?: string;
 		logoHeight?: string;
 		tags?: string[];
@@ -19,6 +20,7 @@
 	}
 
 	let {
+		projectName,
 		logoSrc = '',
 		logoHeight = '110px',
 		tags = ['OPTIMIZATION', 'SOLO', 'NINTENDO 3DS'],
@@ -42,7 +44,7 @@
 		{#if characterSrc}
 			<img
 				src={characterSrc}
-				alt="Background Character"
+				alt=""
 				class="character-img"
 			/>
 		{:else}
@@ -56,12 +58,9 @@
 	<div class="content-layer">
 		<div class="logo-wrapper" style="height: {logoHeight};">
 			{#if logoSrc}
-				<img src={logoSrc} alt="Game Logo" class="logo-img" />
+				<img src={logoSrc} alt={projectName} class="logo-img" />
 			{:else}
-				<div class="fallback-logo">
-					<span class="crop">CROP</span>
-					<span class="guardian">GUARDIAN</span>
-				</div>
+				<div class="fallback-logo">{projectName}</div>
 			{/if}
 		</div>
 
@@ -76,7 +75,7 @@
 			{/each}
 		</div>
 
-		<p class="description" style="color: {tagTextColor};">
+		<p class="description" style="color: {tagTextColor}; background: {tagBgColor};">
 			{#each descriptionLines as line, i (i)}
 				{line}{#if i < descriptionLines.length - 1}<br />{/if}
 			{/each}
@@ -105,6 +104,8 @@
         overflow: hidden;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
         font-family: 'Arial Black', Impact, sans-serif;
+        display: flex;
+        flex-direction: column;
         flex-shrink: 0;
     }
 
@@ -124,6 +125,7 @@
     .character-img {
         height: 100%;
         width: auto;
+        max-width: 100%;
         object-fit: contain;
         object-position: bottom center;
         opacity: 0.9;
@@ -148,7 +150,8 @@
     .content-layer {
         position: relative;
         z-index: 2;
-        padding: 40px 32px 0 32px;
+        padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 0;
+        visibility: var(--card-content-visibility, inherit);
         display: flex;
         flex-direction: column;
     }
@@ -164,27 +167,17 @@
     .logo-img {
         height: 100%;
         width: auto;
+        max-width: 100%;
         object-fit: contain;
     }
 
     .fallback-logo {
-        display: flex;
-        flex-direction: column;
         color: white;
-        line-height: 0.8;
-    }
-
-    .fallback-logo .crop {
-        font-size: 4rem;
+        font-size: clamp(1.7rem, 3.5vw, 2.8rem);
         font-weight: 900;
-        letter-spacing: -2px;
-    }
-
-    .fallback-logo .guardian {
-        font-size: 1.2rem;
-        font-weight: 900;
-        letter-spacing: 4px;
-        padding-left: 4px;
+        line-height: 1;
+        overflow-wrap: anywhere;
+        text-transform: uppercase;
     }
 
     .tag-list {
@@ -210,15 +203,18 @@
         font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
         line-height: 1.3;
         white-space: pre-line;
-        max-width: 90%;
+        padding: 0.5rem 0.65rem;
+        border-radius: 0.5rem;
+        align-self: flex-start;
     }
 
     .learn-more-btn {
-        position: absolute;
-        bottom: 64px;
-        left: 32px;
-        right: 32px;
-        height: 56px;
+        position: relative;
+        margin: auto clamp(1rem, 4vw, 2rem) 4rem;
+        min-height: 3.5rem;
+        padding: 0.5rem;
+        text-align: center;
+        visibility: var(--card-content-visibility, inherit);
         color: white;
         border: none;
         border-radius: 12px;
@@ -226,12 +222,19 @@
         justify-content: center;
         align-items: center;
         gap: 8px;
-        font-size: 1.15rem;
+        font-size: 0.95rem;
+        text-transform: uppercase;
         font-weight: 900;
         text-decoration: none;
         cursor: pointer;
         z-index: 10;
         transition: filter 0.2s ease, transform 0.1s ease;
+    }
+
+    .content-layer { margin-bottom: 1rem; }
+
+    @media (max-width: 900px) {
+        .learn-more-btn { margin-bottom: 1.25rem; }
     }
 
     .learn-more-btn:hover {

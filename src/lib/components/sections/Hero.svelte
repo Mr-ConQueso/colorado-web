@@ -1,18 +1,23 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+
 
 	import CtaButtons from '$lib/components/CtaButtons.svelte';
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
 <section class="hero">
-	<h1 class="title">Unity Developer.<br />Gameplay Systems</h1>
+	<h1 class="title">
+		<span class="sr-only desktop-title">Nacho Colorado</span>
+		<span class="desktop-title"> <span class="sr-only"> — </span>{copy.developer}<br />{copy.systems}</span>
+		<span class="mobile-title">Nacho Colorado.</span>
+	</h1>
 	<p class="subtitle">
-		I build the systems behind the gameplay,<br />
-		My main focus is Unity and C#, with additional<br />
-		experience in Minecraft Java modding
-	</p>
-	<h1 class="mobile-title">Nacho Colorado.</h1>
-	<p class="mobile-subtitle">
-		I build the systems behind the gameplay, focussing on Unity and C#.
+		<span class="desktop-title">{copy.heroIntro}<br />{copy.heroFocus}<br />{copy.heroModding}</span>
+		<span class="mobile-subtitle">{copy.mobileIntro}</span>
 	</p>
 	<CtaButtons/>
 </section>
@@ -40,7 +45,7 @@
     .hero .subtitle {
         font-size: 1.25rem;
         font-weight: 700;
-        color: #71757e;
+        color: var(--text-secondary);
         line-height: 1.45;
         margin: 0;
     }
@@ -58,7 +63,7 @@
 
         .hero .mobile-title {
             display: block;
-            font-size: 2.6rem;
+            font-size: clamp(2rem, 10vw, 2.6rem);
             padding-bottom: 0.5rem;
             font-weight: 900;
             line-height: 1.05;
@@ -72,21 +77,16 @@
             font-size: 1.25rem;
             padding-bottom: 0.8rem;
             font-weight: 700;
-            color: #71757e;
+            color: var(--text-secondary);
             line-height: 1.45;
             margin: 0;
         }
 
-        .hero .title,
-        .hero .subtitle {
+        .hero .desktop-title {
             display: none;
         }
 		}
     @media (max-height: 700px) {
-				.hero .mobile-subtitle {
-						display: none;
-				}
-
 				.hero {
 						padding-top: 0;
 				}

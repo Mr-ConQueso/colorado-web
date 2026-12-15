@@ -1,10 +1,16 @@
 <script lang="ts">
-	import { COMPANY_NAME, COMPANY_TAGLINE } from '$lib/utils/constants.ts';
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+	import { localizedPath } from '$lib/i18n/paths';
+
+	import { COMPANY_NAME } from '$lib/utils/constants.ts';
 	import Socials from '$lib/components/Socials.svelte';
-	import { resolve } from '$app/paths';
 	import Dot from '$lib/components/generic/Dot.svelte';
 
 	const currentYear = new Date().getFullYear();
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
 <footer>
@@ -12,7 +18,7 @@
 		<div class="footer-top">
 			<div class="brand-footer">
 				<img src="/logotype.png" alt={COMPANY_NAME} class="logotype" />
-				<p class="tagline">{COMPANY_TAGLINE}</p>
+				<p class="tagline">{copy.tagline}</p>
 			</div>
 
 			<div class="socials-wrapper">
@@ -21,15 +27,17 @@
 		</div>
 
 		<div class="footer-bottom">
-			<p class="copyright">&copy; {currentYear} {COMPANY_NAME}. All rights reserved.</p>
+			<p class="copyright">&copy; {currentYear} {COMPANY_NAME}. {copy.rights}</p>
 
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- localizedPath wraps SvelteKit resolve. -->
 			<div class="legal-links">
-				<a href={resolve('/privacy')}>Privacy Policy</a>
+				<a href={localizedPath(language, '/privacy')}>{copy.privacy}</a>
 				<Dot/>
-				<a href={resolve('/cookies')}>Cookie Settings</a>
+				<a href={localizedPath(language, '/cookies')}>{copy.cookies}</a>
 				<Dot/>
-				<a href={resolve('/credits')}>Credits</a>
+				<a href={localizedPath(language, '/credits')}>{copy.credits}</a>
 			</div>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	</div>
 </footer>
@@ -56,11 +64,14 @@
         flex-direction: column;
         gap: 0.5rem;
         align-items: flex-start;
+        min-width: 0;
+        max-width: 100%;
     }
 
     .brand-footer .logotype {
         height: 3rem;
         width: auto;
+        max-width: 100%;
         object-fit: contain;
     }
 
@@ -92,6 +103,7 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
+        flex-wrap: wrap;
     }
 
     .legal-links a {

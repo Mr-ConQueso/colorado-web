@@ -1,26 +1,45 @@
 <script lang="ts">
-	import { GITHUB_URL, LINKEDIN_URL, FIVERR_URL, CONTACT_EMAIL } from '$lib/utils/constants.ts';
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
 
-	export let label: string = 'CONNECT WITH ME';
-	export let showLabel: boolean = true;
-	export let align: 'left' | 'center' | 'right' = 'left';
+	import { GITHUB_URL, LINKEDIN_URL, FIVERR_URL, CONTACT_EMAIL, MODRINTH_URL } from '$lib/utils/constants.ts';
+
+	let { showLabel = true, align = 'left', compact = false }: {
+		showLabel?: boolean;
+		align?: 'left' | 'center' | 'right';
+		compact?: boolean;
+	} = $props();
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
-<div class="socials-container align-{align}">
+<div class="socials-container align-{align}" class:compact>
 	{#if showLabel}
-		<span class="socials-label">{label}</span>
+		<span class="socials-label">{copy.socials}</span>
 	{/if}
 
-	<div class="socials-grid">
+	<!-- eslint-disable svelte/no-navigation-without-resolve -- Profile destinations are external URLs. -->
+<div class="socials-grid">
 		<!-- GitHub -->
 		<a
 			href={GITHUB_URL}
 			target="_blank"
 			rel="noopener noreferrer"
 			class="social-button"
-			aria-label="GitHub Profile"
+			aria-label={copy.github}
 		>
-			<img src="/icons/github.webp" alt="GH"  />
+			<img src="/icons/github.webp" alt=""  />
+		</a>
+
+		<a
+			href={MODRINTH_URL}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="social-button"
+			aria-label={copy.modrinth}
+		>
+			<img src="/icons/modrinth.webp" alt=""  />
 		</a>
 
 		<!-- LinkedIn -->
@@ -29,9 +48,9 @@
 			target="_blank"
 			rel="noopener noreferrer"
 			class="social-button"
-			aria-label="LinkedIn Profile"
+			aria-label={copy.linkedin}
 		>
-			<img src="/icons/linkedin.webp" alt="IN" />
+			<img src="/icons/linkedin.webp" alt="" />
 		</a>
 
 		<!-- FIVERR -->
@@ -40,22 +59,23 @@
 			target="_blank"
 			rel="noopener noreferrer"
 			class="social-button"
-			aria-label="Fiverr Profile"
+			aria-label={copy.fiverr}
 		>
-			<img src="/icons/fiverr.webp" alt="FVR" />
+			<img src="/icons/fiverr.webp" alt="" />
 		</a>
 
 		<!-- Email -->
 		<a
-			href=mailto:{CONTACT_EMAIL}
+			href="mailto:{CONTACT_EMAIL}"
 			target="_blank"
 			rel="noopener noreferrer"
 			class="social-button"
-			aria-label="Send Email"
+			aria-label={copy.email}
 		>
-			<img src="/icons/mail.webp" alt="EM" />
+			<img src="/icons/mail.webp" alt="" />
 		</a>
 	</div>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </div>
 
 <style>
@@ -117,5 +137,9 @@
 
     .social-button:active {
         transform: translateY(-1px) scale(0.98);
+    }
+    @media (max-width: 480px) {
+        .compact .socials-grid { gap: 0.25rem; }
+        .compact .social-button { width: clamp(1.75rem, 11vw, 2.5rem); height: 2.25rem; }
     }
 </style>

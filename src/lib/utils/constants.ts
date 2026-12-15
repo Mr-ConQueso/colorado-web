@@ -12,5 +12,3 @@ export const MODRINTH_URL = 'https://modrinth.com/user/MrConQueso';
 
 export const YOUTUBE_URL = "https://www.youtube.com/@cheesylabs-gamedev";
 export const DISCORD_INVITE = "https://discord.gg/DbHhGcZPqm";
-
-export const RESUME = 'Nacho_Colorado_Resume.pdf';

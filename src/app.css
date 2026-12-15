@@ -1,6 +1,30 @@
 /* src/app.css */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Nunito:wght@700;900&display=swap');
 
+@font-face {
+    font-family: 'Adwaita Sans';
+    src: url('/fonts/adwaita-sans-latin-400-normal.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Adwaita Sans';
+    src: url('/fonts/adwaita-sans-latin-700-normal.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Adwaita Sans';
+    src: url('/fonts/adwaita-sans-latin-900-normal.woff2') format('woff2');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     /* Heights & Spacing */
     --header-height: 60px;
@@ -9,12 +33,12 @@
     --bg-primary: #f5f3ee;
     --bg-dot: #d5d1c8;
     --text-primary: #1a1a1a;
-    --text-secondary: #71757e;
-    --accent-red: #d84b45;
+    --text-secondary: #626671;
+    --accent-red: #b83e39;
 
     /* Fonts */
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-    --font-rounded: 'Nunito', system-ui, sans-serif;
+    --font-sans: 'Adwaita Sans', system-ui, -apple-system, sans-serif;
+    --font-rounded: var(--font-sans);
 }
 
 *,
@@ -34,7 +58,6 @@ body {
     background-color: var(--bg-primary);
     font-family: var(--font-sans);
     color: var(--text-primary);
-    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -44,4 +67,30 @@ body {
     margin: 0 auto;
     padding-left: 1.5rem;
     padding-right: 1.5rem;
+}
+:focus-visible {
+    outline: 3px solid #1a1a1a;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+:where(main[id], section[id]) { scroll-margin-block-start: calc(var(--header-height) + 1rem); }
+
+@media (max-width: 640px) {
+    html { scroll-padding-block-start: 2rem; }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0s !important; }
 }

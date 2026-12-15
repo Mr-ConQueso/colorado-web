@@ -153,7 +153,6 @@
         text-decoration: none;
         cursor: pointer;
         box-sizing: border-box;
-        outline: none;
         transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
         box-shadow 0.15s ease,
         background-color 0.2s ease,
@@ -217,9 +216,9 @@
     }
 
     .btn.variant-primary:hover {
-        background-color: var(--custom-hover-bg, #d84b45);
+        background-color: var(--custom-hover-bg, var(--accent-red));
         color: var(--custom-hover-text, #ffffff);
-        border-color: var(--custom-hover-border, #d84b45);
+        border-color: var(--custom-hover-border, var(--accent-red));
         transform: translateY(-2px);
         box-shadow: 0 10px 24px rgba(216, 75, 69, 0.28);
     }

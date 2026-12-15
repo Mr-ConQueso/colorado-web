@@ -9,7 +9,7 @@
 	}: Props = $props();
 </script>
 
-<span {...restProps} class="dot {className}">&bull;</span>
+<span aria-hidden="true" {...restProps} class="dot {className}">&bull;</span>
 
 <style>
     .dot {

@@ -1,19 +1,16 @@
 <!-- src/lib/analytics/AnalyticsPreference.svelte -->
 <script lang="ts">
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+
 	import { onMount } from 'svelte';
+	import { analyticsConfigured, analyticsCookie, hasAnalyticsOptedOut, hasDoNotTrack } from './preference';
 
-	const COOKIE_NAME = 'site_analytics_optout';
-
-	let optedOut = false;
-	let ready = false;
-
-	function readPreference(): boolean {
-		return document.cookie
-			.split(';')
-			.some((cookie) =>
-				cookie.trim() === `${COOKIE_NAME}=1`
-			);
-	}
+	let optedOut = $state(false);
+	let ready = $state(false);
+	let doNotTrack = $state(false);
+	let saveFailed = $state(false);
 
 	function savePreference(optOut: boolean): void {
 		const secure =
@@ -21,17 +18,16 @@
 
 		if (optOut) {
 			document.cookie =
-				`${COOKIE_NAME}=1; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+				`${analyticsCookie}=1; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
 		} else {
 			document.cookie =
-				`${COOKIE_NAME}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+				`${analyticsCookie}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
 		}
 
-		optedOut = readPreference();
+		optedOut = hasAnalyticsOptedOut();
 
-		// Reload so Matomo initializes (or stays disabled)
-		// according to the newly saved preference.
-		window.location.reload();
+		saveFailed = optedOut !== optOut;
+		if (!saveFailed) window.location.reload();
 	}
 
 	function optOut(): void {
@@ -43,37 +39,44 @@
 	}
 
 	onMount(() => {
-		optedOut = readPreference();
+		optedOut = hasAnalyticsOptedOut();
+		doNotTrack = hasDoNotTrack();
 		ready = true;
 	});
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
 <section class="analytics-preference" aria-labelledby="analytics-preference-title">
 	<div class="preference-header">
-		<h2 id="analytics-preference-title">Analytics Preferences</h2>
+		<h2 id="analytics-preference-title">{copy.analytics}</h2>
 		{#if ready}
-			<span class="status-badge {optedOut ? 'opted-out' : 'active'}">
-				{optedOut ? 'Opted Out' : 'Active'}
+			{@const disabled = !analyticsConfigured || doNotTrack || optedOut}
+			<span class="status-badge {disabled ? 'opted-out' : 'active'}">
+				{disabled ? copy.optedOut : copy.analyticsActive}
 			</span>
 		{/if}
 	</div>
 
 	<p>
-		You can opt out of website analytics at any time. This preference is stored securely in a first-party cookie. Your browser's Do Not Track preference is also respected automatically.
+		{copy.analyticsDetails}
 	</p>
 
-	{#if ready}
+	{#if ready && analyticsConfigured && !doNotTrack}
 		<div class="actions">
 			{#if optedOut}
 				<button class="btn-primary" type="button" onclick={optIn}>
-					Allow Analytics
+					{copy.allowAnalytics}
 				</button>
 			{:else}
 				<button class="btn-secondary" type="button" onclick={optOut}>
-					Opt Out of Analytics
+					{copy.optOutAnalytics}
 				</button>
 			{/if}
 		</div>
+	{/if}
+	{#if saveFailed}
+		<p role="status">{language === 'es' ? 'El navegador no permitió guardar la preferencia.' : 'The browser blocked saving this preference.'}</p>
 	{/if}
 </section>
 
@@ -96,7 +99,7 @@
     }
 
     .analytics-preference h2 {
-        font-family: var(--font-rounded);
+        font-family: var(--font-sans);
         font-size: 1.5rem;
         font-weight: 800;
         color: var(--text-primary);
@@ -121,7 +124,7 @@
 
     .status-badge.active {
         background: #e8f7f0;
-        color: #0a8260;
+        color: #096f53;
         border: 1px solid #a2f3dc;
     }
 
@@ -137,7 +140,7 @@
     }
 
     button {
-        font-family: var(--font-rounded);
+        font-family: var(--font-sans);
         font-size: 0.95rem;
         font-weight: 800;
         padding: 14px 28px;

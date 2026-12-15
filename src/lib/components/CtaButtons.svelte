@@ -1,28 +1,32 @@
 <script lang="ts">
-	import Button from '$lib/components/generic/Button.svelte';
-	import { RESUME } from '$lib/utils/constants.ts';
-	import { asset } from '$app/paths';
-	import type { Pathname } from '$app/types';
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+	import { resumePath } from '$lib/i18n/paths';
 
-	export let align: 'left' | 'center' | 'right' = 'center';
+	import Button from '$lib/components/generic/Button.svelte';
+
+	let { align = 'center' }: { align?: 'left' | 'center' | 'right' } = $props();
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
 <div class="cta-container align-{align}">
 	<Button
 		href="#contact"
 		variant="primary"
-		text="CONTACT"
+		text={copy.contact}
 		iconType="arrow-up-right"
 	/>
 
 	<Button
-		href={asset(RESUME) as Pathname & {}}
+		href={resumePath(language)}
 		variant="secondary"
 		iconType="arrow-down"
 		download
 	>
-		<span class="full-text">DOWNLOAD RESUME</span>
-		<span class="compact-text">RESUME</span>
+		<span class="full-text">{copy.downloadResume}</span>
+		<span class="compact-text">{copy.resume}</span>
 	</Button>
 </div>
 

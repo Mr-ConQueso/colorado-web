@@ -47,7 +47,7 @@
 	{/if}
 
 	{#if showIcon}
-		<img src={iconSrc} alt="Arrow" class="link-arrow" />
+		<img src={iconSrc} alt="" class="link-arrow" />
 	{/if}
 </a>
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

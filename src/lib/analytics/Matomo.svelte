@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
+	import { hasAnalyticsOptedOut, hasDoNotTrack } from './preference';
 
 	export let matomoUrl: string;
 	export let siteId: string;
@@ -30,26 +31,8 @@
 		lastTrackedUrl = currentUrl;
 	}
 
-	function respectsDoNotTrack(): boolean {
-		const nav = window.navigator as Navigator & {
-			doNotTrack?: string | null;
-		};
-
-		const value = nav.doNotTrack;
-
-		return value === '1' || value === 'yes';
-	}
-
-	function hasAnalyticsOptedOut(): boolean {
-		return document.cookie
-			.split(';')
-			.some(cookie =>
-				cookie.trim() === 'site_analytics_optout=1'
-			);
-	}
-
 	onMount(() => {
-		if (respectsDoNotTrack() || hasAnalyticsOptedOut()) {
+		if (hasDoNotTrack() || hasAnalyticsOptedOut()) {
 			return;
 		}
 

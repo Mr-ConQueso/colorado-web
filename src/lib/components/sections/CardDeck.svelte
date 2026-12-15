@@ -1,245 +1,209 @@
 <script lang="ts">
 	import ProjectCard from '$lib/components/generic/ProjectCard.svelte';
-	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { localizedPath } from '$lib/i18n/paths';
+	import { projectCards } from '$lib/projects';
+	import { siteCopy } from '$lib/i18n/site-copy';
 
-	export let cards = [
-		{
-			id: 'modding',
-			logoSrc: '/images/projects/modding/Logo.png',
-			logoHeight: '110px',
-			characterSrc: '/images/projects/modding/Horse.png',
-			characterHeight: '45%',
-			tags: ['JAVA', 'NEOFORGE', 'MODDING'],
-			description: 'Minecraft Java mod integrating automated horseback navigation and UI into an existing road network.',
-			bgGradient: 'linear-gradient(180deg, #7c3be8 0%, #3e1891 100%)',
-			tagBgColor: '#d5b8ff',
-			tagTextColor: '#2b0060',
-			buttonBgColor: '#4e21ab',
-			buttonLink: '/projects/modding'
-		},
-		{
-			id: 'mouse-game',
-			logoSrc: '/images/projects/mouse-game/Logo.png',
-			logoHeight: '110px',
-			characterSrc: '/images/projects/mouse-game/Mouse.png',
-			characterHeight: '45%',
-			tags: ['STATE MACHINES', 'AI', 'ARCADE'],
-			description: 'Fast-paced 3D arcade gameplay featuring state machine AI, NavMesh traversal, and object collection loops.',
-			bgGradient: 'linear-gradient(180deg, #ff2d75 0%, #991040 100%)',
-			tagBgColor: '#ffb8d2',
-			tagTextColor: '#50001c',
-			buttonBgColor: '#a81143',
-			buttonLink: '/projects/mouse-game'
-		},
-		{
-			id: 'crop-guardian',
-			logoSrc: '/images/projects/crop-guardian/Logo.png',
-			logoHeight: '110px',
-			characterSrc: '/images/projects/crop-guardian/BoneMarauder.png',
-			characterHeight: '45%',
-			tags: ['OPTIMIZATION', 'SOLO', 'NINTENDO 3DS'],
-			description: 'End-to-end solo programming implementation covering object pooling, wave systems, and progression.',
-			bgGradient: 'linear-gradient(180deg, #edbb00 0%, #874900 100%)',
-			tagBgColor: '#fce476',
-			tagTextColor: '#5e3700',
-			buttonBgColor: '#a75d00',
-			buttonLink: '/projects/crop-guardian'
-		},
-		{
-			id: 'symbiosis',
-			logoSrc: '/images/projects/symbiosis/Logo.png',
-			logoHeight: '110px',
-			characterSrc: '/images/projects/symbiosis/Amoeba.png',
-			characterHeight: '45%',
-			tags: ['OPTIMIZATION', 'DOTS', 'ECS'],
-			description: 'ECS-based flow-field pathfinding and distance-based simulation LOD tested with 2,000 concurrent entities.',
-			bgGradient: 'linear-gradient(180deg, #1ad8a2 0%, #087556 100%)',
-			tagBgColor: '#a2f3dc',
-			tagTextColor: '#01402e',
-			buttonBgColor: '#0a8260',
-			buttonLink: '/projects/symbiosis'
-		},
-		{
-			id: 'hextrak',
-			logoSrc: '/images/projects/hextrak/Logo.png',
-			logoHeight: '110px',
-			characterSrc: '/images/projects/hextrak/BoneMarauder.png',
-			characterHeight: '45%',
-			tags: ['React Native', 'H3 Grid', 'MOBILE'],
-			description: 'A privacy-first exploration app tracking real-world movements on a local hexagonal grid.',
-			bgGradient: 'linear-gradient(180deg, #3855ff 0%, #1527a0 100%)',
-			tagBgColor: '#b8c8ff',
-			tagTextColor: '#091452',
-			buttonBgColor: '#1d31b8',
-			buttonLink: '/projects/hextrak'
-		}
-	];
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 
-	// Active index for mobile swipe deck (Starts on Card 3 / Crop Guardian)
-	let activeIndex = 2;
-	let touchStartX = 0;
-	let dragOffset = 0;
-	let isDragging = false;
+	const cards = $derived(projectCards(language));
+	const positions = [3, 2, 4, 1, 5];
 
-	function handleTouchStart(e: TouchEvent) {
-		touchStartX = e.touches[0].clientX;
-		isDragging = true;
-		dragOffset = 0;
+	let activeIndex = $state(0);
+	let start: { x: number; y: number } | undefined;
+
+	function move(step: number) {
+		activeIndex = Math.max(0, Math.min(cards.length - 1, activeIndex + step));
 	}
 
-	function handleTouchMove(e: TouchEvent) {
-		if (!isDragging) return;
-		dragOffset = e.touches[0].clientX - touchStartX;
+	function startSwipe(event: TouchEvent) {
+		const touch = event.touches[0];
+		start = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : undefined;
 	}
 
-	function handleTouchEnd() {
-		if (!isDragging) return;
-		const threshold = 40; // minimum pixels for a swipe
-		if (dragOffset < -threshold && activeIndex < cards.length - 1) {
-			activeIndex++;
-		} else if (dragOffset > threshold && activeIndex > 0) {
-			activeIndex--;
-		}
-		isDragging = false;
-		dragOffset = 0;
-	}
-
-	function selectCard(index: number) {
-		if (index >= 0 && index < cards.length) {
-			activeIndex = index;
-		}
+	function endSwipe(event: TouchEvent) {
+		if (!start) return;
+		const touch = event.changedTouches[0];
+		const dx = touch.clientX - start.x;
+		const dy = touch.clientY - start.y;
+		start = undefined;
+		if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
 	}
 </script>
 
-<section
-	class="deck-container"
-	on:touchstart={handleTouchStart}
-	on:touchmove={handleTouchMove}
-	on:touchend={handleTouchEnd}
->
-	<div class="deck-wrapper">
-		{#each cards as card, i (i)}
-			<div
-				class="card-slot card-{i + 1}"
-				class:is-active={i === activeIndex}
-				class:is-prev={i === activeIndex - 1}
-				class:is-next={i === activeIndex + 1}
-				class:is-hidden={Math.abs(i - activeIndex) > 1}
-				style:--drag-offset="{i === activeIndex ? dragOffset : 0}px"
-				on:click={() => selectCard(i)}
-				role="button"
-				tabindex="0"
-				on:keydown={(e) => e.key === 'Enter' && selectCard(i)}
-			>
-				<ProjectCard
-					logoSrc={card.logoSrc}
-					logoHeight={card.logoHeight}
-					characterSrc={card.characterSrc}
-					characterHeight={card.characterHeight}
-					tags={card.tags}
-					description={card.description}
-					bgGradient={card.bgGradient}
-					tagBgColor={card.tagBgColor}
-					tagTextColor={card.tagTextColor}
-					buttonBgColor={card.buttonBgColor}
-					buttonLink={resolve(card.buttonLink as Pathname & {})}
-				/>
-			</div>
-		{/each}
+<section class="deck-container" id="featured-projects" aria-label={copy.projects}>
+	<div class="deck-controls">
+		<button
+			type="button"
+			aria-label={language === 'es' ? 'Proyecto anterior' : 'Previous project'}
+			aria-disabled={activeIndex === 0}
+			onclick={() => move(-1)}>‹</button
+		>
+		<span aria-live="polite" aria-atomic="true"
+			>{cards[activeIndex].name} · {activeIndex + 1}/{cards.length}</span
+		>
+		<button
+			type="button"
+			aria-label={language === 'es' ? 'Proyecto siguiente' : 'Next project'}
+			aria-disabled={activeIndex === cards.length - 1}
+			onclick={() => move(1)}>›</button
+		>
+	</div>
+	<div class="deck-window">
+		<div
+			class="deck-wrapper"
+			ontouchstart={startSwipe}
+			ontouchend={endSwipe}
+			ontouchcancel={() => (start = undefined)}
+		>
+			{#each cards as card, i (card.id)}
+				<div
+					class="card-slot card-{positions[i]}"
+					class:is-active={i === activeIndex}
+					class:is-prev={i === activeIndex - 1}
+					class:is-next={i === activeIndex + 1}
+				>
+					<ProjectCard
+						logoSrc={card.logoSrc}
+						characterSrc={card.characterSrc}
+						tags={card.tags}
+						description={card.description}
+						bgGradient={card.bgGradient}
+						tagBgColor={card.tagBgColor}
+						tagTextColor={card.tagTextColor}
+						buttonBgColor={card.buttonBgColor}
+						buttonLink={localizedPath(language, card.buttonLink)}
+						projectName={card.name}
+						buttonText={language === 'es' ? `Ver ${card.name}` : `View ${card.name}`}
+					/>
+				</div>
+			{/each}
+		</div>
 	</div>
 </section>
 
 <style>
-    .deck-container {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
-        position: relative;
-        height: 500px;
-        overflow: hidden;
-        user-select: none;
-    }
+	.deck-container {
+		width: 100%;
+	}
+	.deck-window {
+		display: grid;
+		justify-items: center;
+		overflow: clip;
+		touch-action: pan-y;
+	}
+	.deck-controls {
+		display: none;
+	}
+	.deck-wrapper {
+		display: grid;
+		position: relative;
+		width: 360px;
+		min-height: 500px;
+		transform: translateY(36px);
+	}
+	.card-slot {
+		grid-area: 1 / 1;
+		min-width: 0;
+		transform-origin: bottom center;
+		transition:
+			transform 0.3s ease,
+			opacity 0.3s ease;
+	}
+	.card-1 {
+		--shift: -340px;
+		--drop: 80px;
+		--angle: -16deg;
+		z-index: 1;
+	}
+	.card-2 {
+		--shift: -170px;
+		--drop: 30px;
+		--angle: -8deg;
+		z-index: 2;
+	}
+	.card-3 {
+		--shift: 0px;
+		--drop: 0px;
+		--angle: 0deg;
+		z-index: 3;
+	}
+	.card-4 {
+		--shift: 170px;
+		--drop: 30px;
+		--angle: 8deg;
+		z-index: 2;
+	}
+	.card-5 {
+		--shift: 340px;
+		--drop: 80px;
+		--angle: 16deg;
+		z-index: 1;
+	}
 
-    .deck-wrapper {
-        position: relative;
-        width: 360px;
-        height: 500px;
-        display: flex;
-        justify-content: center;
-        transform: translateY(50px);
-    }
-
-    .card-slot {
-        position: absolute;
-        bottom: 0;
-        width: 100%;
-        height: 100%;
-        transform-origin: bottom center;
-        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), z-index 0.3s, opacity 0.3s;
-    }
-
-    .card-1 { transform: translateX(-340px) translateY(80px) rotate(-16deg); z-index: 1; }
-    .card-2 { transform: translateX(-170px) translateY(30px) rotate(-8deg); z-index: 2; }
-    .card-3 { transform: translateX(0) translateY(0) rotate(0deg); z-index: 3; }
-    .card-4 { transform: translateX(170px) translateY(30px) rotate(8deg); z-index: 2; }
-    .card-5 { transform: translateX(340px) translateY(80px) rotate(16deg); z-index: 1; }
-
-    @media (min-width: 901px) {
-        .card-slot:hover { z-index: 10; }
-        .card-1:hover { transform: translateX(-340px) translateY(40px) rotate(-12deg) scale(1.02); }
-        .card-2:hover { transform: translateX(-170px) translateY(-10px) rotate(-4deg) scale(1.02); }
-        .card-3:hover { transform: translateX(0) translateY(-20px) rotate(0deg) scale(1.02); }
-        .card-4:hover { transform: translateX(170px) translateY(-10px) rotate(4deg) scale(1.02); }
-        .card-5:hover { transform: translateX(340px) translateY(40px) rotate(12deg) scale(1.02); }
+	@media (min-width: 901px) {
+		.card-slot {
+			transform: translate(var(--shift), var(--drop)) rotate(var(--angle));
 		}
+		.card-slot:hover,
+		.card-slot:focus-within {
+			z-index: 10;
+			transform: translate(clamp(-29vw, var(--shift), 29vw), -20px);
+		}
+	}
 
-    /* MOBILE TINDER-STYLE SWIPE CAROUSEL (<= 900px) */
-    @media (max-width: 900px) {
-        .deck-container {
-            width: 100vw;
-            margin-left: calc(50% - 50vw);
-						height: 65vh;
-            padding-bottom: 0;
-        }
-
-        .deck-wrapper {
-            transform: translateY(30px);
-            width: 82vw;
-            max-width: 420px;
-            /* Taller cards */
-            height: 65vh;
-        }
-
-        .card-1, .card-2, .card-3, .card-4, .card-5 {
-            transform: none;
-        }
-
-        .card-slot.is-active {
-            transform: translateX(var(--drag-offset)) scale(1);
-            z-index: 5;
-            opacity: 1;
-        }
-
-        .card-slot.is-prev {
-            transform: translateX(-70%) translateY(20px) rotate(-8deg) scale(0.9);
-            z-index: 3;
-            opacity: 0.85;
-        }
-
-        .card-slot.is-next {
-            transform: translateX(70%) translateY(20px) rotate(8deg) scale(0.9);
-            z-index: 3;
-            opacity: 0.85;
-        }
-
-        .card-slot.is-hidden {
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(100px) scale(0.6);
-            z-index: 1;
-        }
-    }
+	@media (max-width: 900px) {
+		.deck-controls {
+			display: grid;
+			grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+			align-items: center;
+			gap: 0.5rem;
+			max-width: 420px;
+			margin: 1.5rem auto 0.75rem;
+			text-align: center;
+			font-weight: 700;
+		}
+		.deck-controls button {
+			min-height: 2.75rem;
+			border: 1px solid currentColor;
+			border-radius: 0.75rem;
+			background: white;
+			color: var(--text-primary);
+			font: 700 1.5rem/1 var(--font-sans);
+			cursor: pointer;
+		}
+		.deck-controls button[aria-disabled='true'] {
+			opacity: 0.5;
+			cursor: default;
+		}
+		.deck-wrapper {
+			width: min(100% - 1.5rem, 420px);
+			min-height: 26rem;
+			transform: none;
+		}
+		.card-slot {
+			visibility: hidden;
+		}
+		.card-slot.is-prev,
+		.card-slot.is-next {
+			visibility: visible;
+			pointer-events: none;
+			--card-content-visibility: hidden;
+			opacity: 0.85;
+			z-index: 1;
+		}
+		.card-slot.is-prev {
+			transform: translate(-72%, 20px) rotate(-8deg) scale(0.9);
+		}
+		.card-slot.is-next {
+			transform: translate(72%, 20px) rotate(8deg) scale(0.9);
+		}
+		.card-slot.is-active {
+			visibility: visible;
+			z-index: 2;
+		}
+	}
 </style>

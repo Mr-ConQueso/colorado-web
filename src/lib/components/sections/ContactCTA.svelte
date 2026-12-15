@@ -1,24 +1,30 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+
 	import Button from '$lib/components/generic/Button.svelte';
 	import { CONTACT_EMAIL } from '$lib/utils/constants.ts';
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
 </script>
 
 <section class="contact-section" id="contact">
 	<div class="contact-card">
-		<span class="badge">Available for Work</span>
+		<span class="badge">{copy.available}</span>
 
-		<h2>Ready to build your next system?</h2>
+		<h2>{copy.contactTitle}</h2>
 
 		<p class="description">
-			Whether you need robust C# gameplay architecture, heavy DOTS simulations, or a reliable local-first mobile stack, I'm always open to discussing new and exciting projects.
+			{copy.contactBody}
 		</p>
 
 		<div class="actions">
 			<Button
 				href="mailto:{CONTACT_EMAIL}"
-				text="GET IN TOUCH"
+				text={copy.getInTouch}
 				variant="drop"
-				bgColor="#d84b45"
+				bgColor="var(--accent-red)"
 				textColor="#ffffff"
 				borderColor="#1a1a1a"
 				shadowColor="#1a1a1a"
@@ -72,7 +78,7 @@
     }
 
     h2 {
-        font-family: var(--font-rounded);
+        font-family: var(--font-sans);
         font-size: clamp(2.2rem, 5vw, 3.5rem);
         font-weight: 900;
         color: var(--text-primary, #1a1a1a);

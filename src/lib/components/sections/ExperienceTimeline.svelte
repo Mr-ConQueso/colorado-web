@@ -1,37 +1,49 @@
 <script lang="ts">
-	import { FIVERR_URL, RESUME } from '$lib/utils/constants.ts';
+	import { FIVERR_URL, ITCHIO_URL } from '$lib/utils/constants.ts';
 	import TextButton from '$lib/components/generic/TextButton.svelte';
 	import Button from '$lib/components/generic/Button.svelte';
-	import { asset } from '$app/paths';
+	import { page } from '$app/state';
+	import { languageFromPath } from '$lib/i18n/languages';
+	import { siteCopy } from '$lib/i18n/site-copy';
+	import { resumePath } from '$lib/i18n/paths';
 	import type { Pathname } from '$app/types';
 	import Dot from '$lib/components/generic/Dot.svelte';
 
-	const experiences = [
+	const language = $derived(languageFromPath(page.url.pathname));
+	const copy = $derived(siteCopy[language]);
+	const experiences = $derived([
 		{
-			role: 'GAME DEVELOPER',
-			company: 'PRO-HISTORIC GAMES',
-			linkUrl: 'https://pro-historic.games',
-			date: '2026 - PRESENT',
-			desc: 'Co-founded studio and lead the technical architecture for immersive titles using C# and heavy DOTS simulation.'
+			role: language === 'es' ? 'Desarrollador de videojuegos' : 'Game Developer',
+			company: 'Pro-Historic Games',
+			linkUrl: ITCHIO_URL,
+			date: language === 'es' ? '2026 – actualidad' : '2026 – Present',
+			desc: language === 'es'
+				? 'Cofundé el estudio y dirijo la arquitectura técnica de sus juegos con C# y simulaciones a gran escala con DOTS.'
+				: 'Co-founded the studio and lead technical architecture for games using C# and large-scale DOTS simulations.'
 		},
 		{
-			role: 'FREELANCE DEVELOPER',
-			company: 'FIVERR',
+			role: language === 'es' ? 'Desarrollador freelance' : 'Freelance Developer',
+			company: 'Fiverr',
 			linkUrl: FIVERR_URL,
-			date: '2021 - PRESENT',
-			desc: 'Built custom game solutions, Minecraft mods and experiences for many clients.'
+			date: language === 'es' ? '2021 – actualidad' : '2021 – Present',
+			desc: language === 'es'
+				? 'Desarrollé sistemas de juego, mods de Minecraft y experiencias a medida para distintos clientes.'
+				: 'Built custom game systems, Minecraft mods and interactive experiences for clients.'
 		},
 		{
-			role: 'STUDENT',
-			company: 'INTERACTIVE DESIGN',
+			role: language === 'es' ? 'Graduado' : 'Graduate',
+			company: language === 'es' ? 'Diseño interactivo' : 'Interactive Design',
 			linkUrl: 'https://u-tad.com',
-			date: '2024 - 2026',
-			desc: 'Bachelors in Interactive Product Design – U-Tad, Madrid.'
+			date: '2024 – 2026',
+			desc: language === 'es'
+				? 'Grado en Diseño de Productos Interactivos – U-tad, Madrid.'
+				: 'Degree in Interactive Product Design – U-tad, Madrid.'
 		}
-	];
+	]);
 </script>
 
-<section class="experience-section" id="experience">
+<section class="experience-section" id="experience" aria-labelledby="experience-title">
+	<h2 id="experience-title" class="sr-only">{copy.experience}</h2>
 	<div class="timeline">
 		{#each experiences as exp, i (exp.linkUrl)}
 			<div class="timeline-item" class:indented={i % 2 !== 0}>
@@ -40,7 +52,7 @@
 					<div class="dot"></div>
 					<!-- Dynamically stretching SVG S-curve connector -->
 					{#if i < experiences.length - 1}
-						<svg class="connector" preserveAspectRatio="none" viewBox="0 0 100 100">
+						<svg aria-hidden="true" class="connector" preserveAspectRatio="none" viewBox="0 0 100 100">
 							{#if i % 2 === 0}
 								<!-- Curve from Left to Right -->
 								<path d="M 0 0 C 0 50, 100 50, 100 100" vector-effect="non-scaling-stroke" />
@@ -73,7 +85,7 @@
 	</div>
 
 	<div class="cta-wrapper">
-		<Button href={asset(RESUME) as Pathname & {}} text="VIEW FULL RESUME" download/>
+		<Button href={resumePath(language)} text={copy.fullResume} download/>
 	</div>
 </section>
 
@@ -148,11 +160,7 @@
         stroke-width: 3px;
         stroke-linecap: round;
         stroke-dasharray: 8 6;
-        animation: dash 30s linear infinite;
-    }
 
-    @keyframes dash {
-        to { stroke-dashoffset: -1000; }
     }
 
     .content {
@@ -173,6 +181,7 @@
 
     .role-title {
         margin: 0;
+        text-transform: uppercase;
         font-size: 1.15rem;
         font-weight: 900;
         letter-spacing: -0.3px;
@@ -186,7 +195,7 @@
     .date {
         font-size: 0.85rem;
         font-weight: 800;
-        color: #71757e;
+        color: var(--text-secondary);
         text-transform: uppercase;
         letter-spacing: 0.5px;
         white-space: nowrap;
