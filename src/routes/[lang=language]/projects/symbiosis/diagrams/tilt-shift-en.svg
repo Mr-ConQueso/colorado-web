@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" viewBox="0 0 480 512" role="img" aria-labelledby="sym-tilt-shift-en-title sym-tilt-shift-en-description">
+  <title id="sym-tilt-shift-en-title">Tilt-shift Render Graph</title>
+  <desc id="sym-tilt-shift-en-description">Quarter-size prefiltering feeds horizontal and vertical Gaussian passes. Volume settings drive the blur radius and the full-resolution composite, which combines the blurred texture with the sharp source before URP post-processing and overlay UI.</desc>
+  <defs>
+    <marker id="sym-tilt-shift-en-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#66519a"/></marker>
+    <marker id="sym-tilt-shift-en-source" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#a65d13"/></marker>
+  </defs>
+  <g fill="none" stroke="#66519a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M138 73 V99" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M138 171 V199" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M138 271 V314" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M263 230 H242" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M361 256 V314" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M240 387 V426" marker-end="url(#sym-tilt-shift-en-arrow)"/>
+    <path d="M38 47 H15 V353 H50" stroke="#a65d13" stroke-dasharray="4 5" marker-end="url(#sym-tilt-shift-en-source)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="38" y="21" width="199" height="52" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="137.5" y="52" font-size="17" font-weight="700" fill="#251b34">Scene color</text>
+    <rect x="38" y="104" width="199" height="67" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="137.5" y="134.5" font-size="17" font-weight="700" fill="#251b34">Prefilter</text>
+    <text x="137.5" y="154.5" font-size="14" font-weight="400" fill="#3e344c">¼ width and height</text>
+    <rect x="38" y="204" width="199" height="67" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="137.5" y="234.5" font-size="17" font-weight="700" fill="#251b34">Gaussian blur</text>
+    <text x="137.5" y="254.5" font-size="14" font-weight="400" fill="#3e344c">Horizontal, then vertical</text>
+    <rect x="263" y="189" width="199" height="67" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="362.5" y="219.5" font-size="17" font-weight="700" fill="#251b34">Volume controls</text>
+    <text x="362.5" y="239.5" font-size="14" font-weight="400" fill="#3e344c">Band and sample radius</text>
+    <rect x="55" y="319" width="370" height="68" rx="12" fill="#d7f0e2" stroke="#316350" stroke-width="1.5"/>
+    <text x="240" y="350" font-size="17" font-weight="700" fill="#251b34">Full-resolution composite</text>
+    <text x="240" y="370" font-size="14" font-weight="400" fill="#3e344c">Keep focus pixels sharp</text>
+    <rect x="94" y="431" width="292" height="62" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="240" y="459" font-size="17" font-weight="700" fill="#251b34">URP post-processing</text>
+    <text x="240" y="479" font-size="14" font-weight="400" fill="#3e344c">then overlay UI</text>
+  </g>
+</svg>

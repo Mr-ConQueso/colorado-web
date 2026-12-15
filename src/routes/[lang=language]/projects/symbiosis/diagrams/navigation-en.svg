@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" viewBox="0 0 480 468" role="img" aria-labelledby="sym-navigation-en-title sym-navigation-en-description">
+  <title id="sym-navigation-en-title">Shared flow-field navigation</title>
+  <desc id="sym-navigation-en-description">Changes to resources or obstacles feed direct or routed distance into a shared field. Bilinear samples and bounded neighbor checks drive agent movement.</desc>
+  <defs>
+    <marker id="sym-navigation-en-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#66519a"/></marker>
+    <marker id="sym-navigation-en-source" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#a65d13"/></marker>
+  </defs>
+  <g fill="none" stroke="#66519a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M240 74 V90 H123 V104" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M240 90 H357 V104" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M123 172 V189 H177 V202" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M357 172 V189 H303 V202" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M201 270 V286 H123 V300" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M123 368 V385 H162 V398" marker-end="url(#sym-navigation-en-arrow)"/>
+    <path d="M357 368 V385 H318 V398" marker-end="url(#sym-navigation-en-arrow)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="104" y="20" width="272" height="54" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="240" y="52" font-size="17" font-weight="700" fill="#251b34">Resources and obstacles</text>
+    <rect x="20" y="109" width="207" height="63" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="123.5" y="137.5" font-size="17" font-weight="700" fill="#251b34">Open water</text>
+    <text x="123.5" y="157.5" font-size="14" font-weight="400" fill="#3e344c">Radial falloff</text>
+    <rect x="253" y="109" width="207" height="63" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="356.5" y="137.5" font-size="17" font-weight="700" fill="#251b34">Blocked grid</text>
+    <text x="356.5" y="157.5" font-size="14" font-weight="400" fill="#3e344c">Integrated travel costs</text>
+    <rect x="92" y="207" width="296" height="63" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="240" y="235.5" font-size="17" font-weight="700" fill="#251b34">Shared field</text>
+    <text x="240" y="255.5" font-size="14" font-weight="400" fill="#3e344c">Concentration and direction</text>
+    <rect x="20" y="305" width="207" height="63" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="123.5" y="333.5" font-size="17" font-weight="700" fill="#251b34">Bilinear sample</text>
+    <text x="123.5" y="353.5" font-size="14" font-weight="400" fill="#3e344c">Signal decay</text>
+    <rect x="253" y="305" width="207" height="63" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="356.5" y="333.5" font-size="17" font-weight="700" fill="#251b34">Spatial hash</text>
+    <text x="356.5" y="353.5" font-size="14" font-weight="400" fill="#3e344c">Bounded neighbor checks</text>
+    <rect x="84" y="403" width="312" height="47" rx="12" fill="#d7f0e2" stroke="#316350" stroke-width="1.5"/>
+    <text x="240" y="431.5" font-size="17" font-weight="700" fill="#251b34">Steering and separation</text>
+  </g>
+</svg>

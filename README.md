@@ -63,10 +63,9 @@ under `/en` or `/es` always open in their indicated language.
   `/images/` or `/videos/`. For a video with speech or meaningful audio,
   supply a WebVTT captions file, a language, and a label. For a silent video,
   mark it `silent: true` and describe the relevant visuals in the case study.
-- Add benchmark rows only when the measurements are available. Each row has a
-  translated system name and result plus an entity count. Publish the report or
-  release URL in the corresponding slot to replace its placeholder with a link.
-  Friendly Fire stays in the pending list until its material can be shared.
+- For Symbiosis, edit the case-study copy, clip list, inline SVGs and chart data
+  beside the project route. Its stills are in `static/images/projects/symbiosis`
+  and video encodings are in `static/videos/symbiosis`.
 - Cloudflare's Pages redirect file handles route changes. To enforce the
   canonical `www.nachocolorado.me` host, set a domain-level 301 from the apex
   to `www` in the Cloudflare dashboard, preserving paths and query strings.

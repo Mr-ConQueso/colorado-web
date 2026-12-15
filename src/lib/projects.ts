@@ -71,8 +71,8 @@ export function projectCards(language: Language) {
 			tags: language === 'es' ? ['OPTIMIZACIÓN', 'DOTS', 'ECS'] : ['OPTIMIZATION', 'DOTS', 'ECS'],
 			description:
 				language === 'es'
-					? 'Campos de flujo con ECS y nivel de detalle por distancia, probados con 2.000 entidades simultáneas.'
-					: 'ECS-based flow-field pathfinding and distance-based simulation LOD tested with 2,000 concurrent entities.',
+					? 'Campos de flujo con ECS probados con 4.000 agentes y simulación de cintas por distancia.'
+					: 'Shared flow-field navigation benchmarked at 4,000 ECS agents, with distance-based conveyor simulation.',
 			bgGradient: 'linear-gradient(180deg, #1ad8a2 0%, #087556 100%)',
 			tagBgColor: '#a2f3dc',
 			tagTextColor: '#01402e',
@@ -112,26 +112,13 @@ export function projectCards(language: Language) {
 	return featuredProjects.map((id) => ({ id, ...cards[id] }));
 }
 
-type PerformanceMeasurement = {
-	system: Record<Language, string>;
-	entityCount: number;
-	result: Record<Language, string>;
-};
-
 export const evidence: {
-	symbiosis: {
-		gameplay?: MediaAsset;
-		flowField?: MediaAsset;
-		benchmarks?: PerformanceMeasurement[];
-		dataUrl?: `https://${string}`;
-	};
 	mouseGame: { gameplay?: MediaAsset; navigation?: MediaAsset };
 	cropGuardian: { port?: MediaAsset };
 	modding: { gameplay?: MediaAsset; hud?: MediaAsset; releaseUrl?: `https://${string}` };
 	hextrek: { demo?: MediaAsset; apkUrl?: `https://${string}` };
 	maskedApproval: { gameplay?: MediaAsset };
 } = {
-	symbiosis: {},
 	mouseGame: {},
 	cropGuardian: {},
 	modding: {},

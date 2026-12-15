@@ -13,7 +13,7 @@
 			type: 'long',
 			left: 240,
 			top: 0,
-			image: '/images/symbiosis-poster.jpg',
+			image: '/images/projects/symbiosis/stills/navigation-hero.webp',
 			href: localizedPath(language, '/projects/symbiosis')
 		},
 		{ text: 'Nölme', type: 'middle', left: 376, top: 84 },

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="es" viewBox="0 0 480 451" role="img" aria-labelledby="sym-conveyor-es-title sym-conveyor-es-description">
+  <title id="sym-conveyor-es-title">Reloj y presentación del transporte</title>
+  <desc id="sym-conveyor-es-description">El reloj común calcula en tiempo constante el inventario y el estado de los envíos. La cámara omite la presentación fuera del encuadre y elige las mallas y la carga reutilizada que se muestran en pantalla.</desc>
+  <defs>
+    <marker id="sym-conveyor-es-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#66519a"/></marker>
+    <marker id="sym-conveyor-es-source" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="#a65d13"/></marker>
+  </defs>
+  <g fill="none" stroke="#66519a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M125 83 V122" marker-end="url(#sym-conveyor-es-arrow)"/>
+    <path d="M24 52 H12 V279 H19" marker-end="url(#sym-conveyor-es-arrow)"/>
+    <path d="M355 83 V122" marker-end="url(#sym-conveyor-es-arrow)"/>
+    <path d="M456 52 H468 V279 H461" marker-end="url(#sym-conveyor-es-arrow)"/>
+    <path d="M125 321 V344 H160 V362" marker-end="url(#sym-conveyor-es-arrow)"/>
+    <path d="M355 321 V344 H320 V362" marker-end="url(#sym-conveyor-es-arrow)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="24" y="21" width="202" height="62" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="125" y="57" font-size="17" font-weight="700" fill="#251b34">Reloj de la ruta</text>
+    <rect x="254" y="21" width="202" height="62" rx="12" fill="#e9dcfa" stroke="#695489" stroke-width="1.5"/>
+    <text x="355" y="49" font-size="17" font-weight="700" fill="#251b34">Cámara</text>
+    <text x="355" y="69" font-size="14" font-weight="400" fill="#3e344c">Encuadre y tamaño</text>
+    <rect x="24" y="127" width="202" height="67" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="125" y="157.5" font-size="17" font-weight="700" fill="#251b34">Inventario total</text>
+    <text x="125" y="177.5" font-size="14" font-weight="400" fill="#3e344c">Cálculo en tiempo constante</text>
+    <rect x="254" y="127" width="202" height="67" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="355" y="157.5" font-size="17" font-weight="700" fill="#251b34">Fuera del encuadre</text>
+    <text x="355" y="177.5" font-size="14" font-weight="400" fill="#3e344c">Omitir presentación</text>
+    <rect x="24" y="237" width="202" height="84" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="125" y="276" font-size="17" font-weight="700" fill="#251b34">Muestrear el reloj</text>
+    <text x="125" y="296" font-size="14" font-weight="400" fill="#3e344c">Posiciones y envíos</text>
+    <rect x="254" y="237" width="202" height="84" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="355" y="276" font-size="17" font-weight="700" fill="#251b34">Dentro del encuadre</text>
+    <text x="355" y="296" font-size="14" font-weight="400" fill="#3e344c">Elegir nivel de detalle</text>
+    <rect x="62" y="367" width="356" height="65" rx="12" fill="#d7f0e2" stroke="#316350" stroke-width="1.5"/>
+    <text x="240" y="396.5" font-size="17" font-weight="700" fill="#251b34">Modelos de detalle o vista general</text>
+    <text x="240" y="416.5" font-size="14" font-weight="400" fill="#3e344c">Transportistas y carga reutilizada</text>
+  </g>
+</svg>
