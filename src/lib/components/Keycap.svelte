@@ -1,147 +1,249 @@
+<svelte:options namespace="svg" />
+
 <script module lang="ts">
-	export type KeycapType = 'normal' | 'middle' | 'long';
+	type Point = readonly [number, number];
+
+	function midpoint([ax, ay]: Point, [bx, by]: Point): Point {
+		return [(ax + bx) / 2, (ay + by) / 2];
+	}
+
+	function lower([x, y]: Point, distance: number): Point {
+		return [x, y + distance];
+	}
+
+	function inset([x, y]: Point, [tx, ty]: Point): Point {
+		const radius = 30;
+		const scale = radius / Math.hypot(tx - x, ty - y);
+		return [x + (tx - x) * scale, y + (ty - y) * scale];
+	}
+
+	function corner(vertex: Point, previous: Point, next: Point) {
+		const start = inset(vertex, previous);
+		const end = inset(vertex, next);
+		const beforeMiddle = midpoint(start, vertex);
+		const afterMiddle = midpoint(vertex, end);
+
+		return {
+			start,
+			end,
+			middle: midpoint(beforeMiddle, afterMiddle),
+			beforeMiddle,
+			afterMiddle,
+			curve: `Q ${vertex} ${end}`
+		};
+	}
+
+	export type KeycapColors = {
+		top: string;
+		bottom: string;
+		text?: string;
+	};
 </script>
 
 <script lang="ts">
+	import type { ResolvedPathname } from '$app/types';
+
 	let {
-		text,
-		label,
-		image,
-		href,
-		type,
-		left,
-		top,
-		zIndex
+		x,
+		y,
+		colors,
+		lines,
+		fontSize,
+		width = 160,
+		href
 	}: {
-		text: string;
-		label?: string;
-		image?: string;
-		href?: string;
-		type: KeycapType;
-		left: number;
-		top: number;
-		zIndex: number;
+		x: number;
+		y: number;
+		colors: KeycapColors;
+		lines: readonly [string, ...string[]];
+		fontSize: number;
+		width?: number;
+		href?: ResolvedPathname;
 	} = $props();
-	const accessibleLabel = $derived(
-		label && !label.toLowerCase().includes(text.toLowerCase())
-			? `${text} — ${label}`
-			: (label ?? text)
+
+	const label = $derived(lines.join(' '));
+	const height = 145;
+	const slope = 0.545;
+	const sideX = -140 / height;
+	const sideY = 112 / height;
+	const depth = 155;
+	const flare = 23;
+	const pressDistance = 32;
+
+	// Project the top corners onto the same plane used for the lettering.
+	const back = [0, 0] as const;
+	const right = $derived([width, width * slope] as const);
+	const left = [sideX * height, sideY * height] as const;
+	const front = $derived([right[0] + left[0], right[1] + left[1]] as const);
+	const center = $derived(midpoint(back, front));
+
+	const topBack = $derived(corner(back, left, right));
+	const topRight = $derived(corner(right, back, front));
+	const topFront = $derived(corner(front, right, left));
+	const topLeft = $derived(corner(left, front, back));
+
+	const baseBack = [0, depth] as const;
+	const baseRight = $derived([right[0] + flare, right[1] + depth] as const);
+	const baseFront = $derived([front[0], front[1] + depth] as const);
+	const baseLeft = [left[0] - flare, left[1] + depth] as const;
+
+	const bottomRight = $derived(corner(baseRight, baseBack, baseFront));
+	const bottomFront = $derived(corner(baseFront, baseRight, baseLeft));
+	const bottomLeft = $derived(corner(baseLeft, baseFront, baseBack));
+
+	const face = $derived(`M ${topBack.start} ${topBack.curve}
+		L ${topRight.start} ${topRight.curve}
+		L ${topFront.start} ${topFront.curve}
+		L ${topLeft.start} ${topLeft.curve} Z`);
+	const base = $derived(
+		[
+			`L ${bottomLeft.middle} Q ${bottomLeft.beforeMiddle} ${bottomLeft.start}`,
+			`L ${bottomFront.end} Q ${baseFront} ${bottomFront.start}`,
+			`L ${bottomRight.end} Q ${bottomRight.afterMiddle} ${bottomRight.middle}`
+		].join(' ')
 	);
+
+	function body(distance: number): string {
+		return `M ${lower(topLeft.middle, distance)} ${base} L ${lower(topRight.middle, distance)} Z`;
+	}
+
+	function seam(distance: number): string {
+		return `M ${lower(topFront.middle, distance)} L ${bottomFront.middle}`;
+	}
 </script>
 
-<svelte:element
-	this={href ? 'a' : 'span'}
-	{href}
-	aria-label={href ? accessibleLabel : undefined}
-	aria-hidden={href ? undefined : 'true'}
-	class="keycap-wrapper {type}"
-	style="left: {left}px; top: {top}px; z-index: {zIndex};"
-	draggable="false"
+{#snippet artwork()}
+	<!-- Keep the hover target stationary while the key moves underneath it. -->
+	<path class="hit-area" aria-hidden="true" d={body(0)} />
+	<path class="hit-area" aria-hidden="true" d={face} />
+	<g class="artwork" style:--keycap-travel="{pressDistance}px">
+		<path class="body" d={body(0)} style:--pressed-shape={'path("' + body(pressDistance) + '")'} />
+		<path class="seam" d={seam(0)} style:--pressed-shape={'path("' + seam(pressDistance) + '")'} />
+		<g class="top">
+			<path class="face" d={face} />
+			<text
+				aria-hidden="true"
+				font-size={fontSize}
+				transform="matrix(1 {slope} {sideX} {sideY} {center[0]} {center[1]})"
+			>
+				{#each lines as line, index (index)}
+					<tspan x="0" y={(index - (lines.length - 1) / 2) * fontSize * 1.08 + fontSize * 0.34}
+						>{line}</tspan
+					>
+				{/each}
+			</text>
+		</g>
+	</g>
+{/snippet}
+
+<g
+	class="keycap"
+	transform="translate({x} {y})"
+	style:--keycap-ink={colors.text ?? '#111'}
+	style:--keycap-face={colors.top}
+	style:--keycap-body={colors.bottom}
 >
-	<img src="/svg/keycap-{type}.svg" alt="" class="keycap-svg" draggable="false" />
-	<span class="surface-content">
-		{#if image}
-			<img src={image} alt="" class="bg-image" draggable="false" />
-		{/if}
-		<span class="keycap-text">{text}</span>
-	</span>
-</svelte:element>
+	{#if href}
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Callers supply a resolved path. -->
+		<a {href} aria-label={label}>
+			{@render artwork()}
+		</a>
+	{:else}
+		<g role="img" aria-label={label}>
+			{@render artwork()}
+		</g>
+	{/if}
+</g>
 
 <style>
-	.keycap-wrapper {
-		position: absolute;
-		display: block;
-		text-decoration: none;
+	.hit-area {
+		fill: transparent;
+	}
 
+	.artwork {
+		pointer-events: none;
+	}
+
+	.artwork path {
+		stroke: #171411;
+		stroke-width: 3.5;
+		stroke-linejoin: round;
+	}
+
+	.artwork .seam {
+		fill: none;
+		stroke-width: 2.5;
+	}
+
+	.face {
+		transition: fill 150ms ease;
+	}
+
+	.body,
+	.seam {
+		transition:
+			d 150ms ease,
+			fill 150ms ease;
+	}
+
+	.top {
+		transition: transform 150ms ease;
+	}
+
+	text {
+		fill: var(--keycap-ink);
+		font-family: var(--font-sans, sans-serif);
+		font-weight: 700;
+		text-anchor: middle;
 		pointer-events: none;
 		user-select: none;
-		-webkit-user-drag: none;
-		-webkit-tap-highlight-color: transparent;
 	}
 
-	.keycap-wrapper[href] .surface-content {
-		pointer-events: auto;
+	a {
 		cursor: pointer;
 	}
-	.keycap-wrapper:focus-visible {
-		z-index: 20 !important;
-	}
-	.keycap-wrapper:focus-visible .surface-content {
-		outline: 4px solid var(--text-primary);
-	}
-	.keycap-wrapper.normal {
-		width: 120px;
-	}
-	.keycap-wrapper.middle {
-		width: 180px;
-	} /* 1.5x width */
-	.keycap-wrapper.long {
-		width: 240px;
-	} /* 2.0x width */
 
-	.keycap-svg {
-		width: 100%;
-		height: auto;
-		display: block;
-		pointer-events: none;
+	@media (hover: hover) {
+		.keycap:hover .artwork {
+			--keycap-press: var(--keycap-travel);
+			--keycap-highlight: 8%;
+		}
 	}
 
-	.surface-content {
-		position: absolute;
-		/* Base alignment to center the content over the top of the SVG */
-		top: 0;
-		left: 50%;
-
-		/* These percentages work dynamically for all 3 widths because of the wrapper scaling */
-		width: 50%;
-		height: 50%;
-		margin-top: 10%; /* Adjust this slightly if your specific SVGs have more/less top padding */
-
-		transform-style: preserve-3d;
-		/* The magic CSS projection to map standard rectangles onto an isometric plane */
-		transform: translateX(-50%) rotateX(60deg) rotateZ(45deg);
-
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		border-radius: 6px;
-		pointer-events: none;
-		overflow: hidden;
+	a:is(:active, :focus-visible) .artwork {
+		--keycap-press: var(--keycap-travel);
+		--keycap-highlight: 8%;
 	}
 
-	.keycap-wrapper[href]:active {
-		transform: translateY(3px);
+	.artwork .body {
+		fill: color-mix(in srgb, var(--keycap-body), #fff var(--keycap-highlight, 0%));
 	}
 
-	.bg-image {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		z-index: 1;
-		opacity: 0.8;
-		transition: opacity 0.2s;
+	.artwork .face {
+		fill: color-mix(in srgb, var(--keycap-face), #fff var(--keycap-highlight, 0%));
 	}
 
-	.keycap-wrapper:hover .bg-image {
-		opacity: 1;
+	@media (hover: hover) {
+		.keycap:hover :is(.body, .seam) {
+			d: var(--pressed-shape);
+		}
 	}
 
-	.keycap-text {
-		position: relative;
-		z-index: 2;
-		font-family: var(--font-sans, sans-serif);
-		font-weight: 900;
-		font-size: 1.1rem;
-		line-height: 1;
-		text-align: center;
-		text-transform: uppercase;
-		letter-spacing: -0.5px;
-		background: #e7dcc1;
-		border-radius: 0.2rem;
-		padding: 0.1rem 0.2rem;
+	a:is(:active, :focus-visible) :is(.body, .seam) {
+		d: var(--pressed-shape);
+	}
+
+	.top {
+		transform: translateY(var(--keycap-press, 0px));
+	}
+
+	a:focus-visible {
+		outline: none;
+		box-shadow: none;
+	}
+
+	a:focus-visible .face {
+		stroke: var(--keycap-ink);
+		stroke-width: 6;
 	}
 </style>

@@ -144,6 +144,18 @@
 		z-index: 1;
 	}
 
+	@media (hover: hover) {
+		.card-slot:hover {
+			--card-height-scale: 0.94;
+			--card-brightness: 1.1;
+		}
+	}
+
+	.card-slot:focus-within {
+		--card-height-scale: 0.94;
+		--card-brightness: 1.1;
+	}
+
 	@media (min-width: 901px) {
 		.card-slot {
 			transform: translate(var(--shift), var(--drop)) rotate(var(--angle));

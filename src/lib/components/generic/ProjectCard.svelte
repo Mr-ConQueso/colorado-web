@@ -107,6 +107,10 @@
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
+        transform: scaleY(var(--card-height-scale, 1));
+        transform-origin: bottom center;
+        filter: brightness(var(--card-brightness, 1));
+        transition: transform 0.15s ease, filter 0.15s ease;
     }
 
     .character-anchor {

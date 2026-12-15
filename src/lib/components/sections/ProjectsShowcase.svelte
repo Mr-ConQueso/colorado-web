@@ -1,72 +1,113 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Keycap, { type KeycapColors } from '$lib/components/Keycap.svelte';
 	import { languageFromPath } from '$lib/i18n/languages';
 	import { localizedPath } from '$lib/i18n/paths';
-	import Keycap from '$lib/components/Keycap.svelte';
-	import type { KeycapType } from '$lib/components/Keycap.svelte';
+	import { projectCardColors } from '$lib/projects';
 
 	const language = $derived(languageFromPath(page.url.pathname));
 	const spanish = $derived(language === 'es');
-	const projects = $derived([
+
+	// SVG paints the keys in order, so each foreground key covers the sides behind it.
+	const projectKeys = $derived([
 		{
-			text: 'Symbiosis',
-			type: 'long',
-			left: 240,
-			top: 0,
-			image: '/images/projects/symbiosis/stills/navigation-hero.webp',
-			href: localizedPath(language, '/projects/symbiosis')
-		},
-		{ text: 'Nölme', type: 'middle', left: 376, top: 84 },
-		{
-			text: spanish ? 'Cultivos' : 'Crop',
-			label: 'Crop Guardian',
-			type: 'normal',
-			left: 175,
-			top: 40,
-			href: localizedPath(language, '/projects/crop-guardian')
+			id: 'nolme',
+			lines: ['Nölme'],
+			colors: { top: '#87a7f2', bottom: '#5274b8' },
+			x: 704,
+			y: 154,
+			fontSize: 43
 		},
 		{
-			text: 'Mods',
-			label: spanish ? 'Modding de Minecraft' : 'Minecraft Modding',
-			type: 'normal',
-			left: 311,
-			top: 124,
-			image: '/images/projects/modding/Horse.png',
-			href: localizedPath(language, '/projects/modding')
+			id: 'symbiosis',
+			lines: ['Symbiosis'],
+			href: '/projects/symbiosis',
+			colors: projectCardColors.symbiosis,
+			x: 371,
+			y: 183,
+			width: 324,
+			fontSize: 56
 		},
 		{
-			text: spanish ? 'Máscara' : 'Mask',
-			label: 'Masked Approval',
-			type: 'normal',
-			left: 110,
-			top: 80,
-			href: localizedPath(language, '/projects/masked-approval')
-		},
-		{ text: spanish ? 'Fuego' : 'Fire', type: 'normal', left: 175, top: 120 },
-		{ text: 'Web', type: 'normal', left: 246, top: 164 },
-		{
-			text: spanish ? 'Proyectos' : 'All Projects',
-			type: 'middle',
-			left: 45,
-			top: 120,
-			href: localizedPath(language, '/projects')
+			id: 'friendly-fire',
+			lines: ['Friendly', 'Fire'],
+			colors: { top: '#f39874', bottom: '#c0563b' },
+			x: 731,
+			y: 380,
+			fontSize: 34
 		},
 		{
-			text: 'Mouse',
-			label: 'Mouse Game',
-			type: 'normal',
-			left: 181,
-			top: 204,
-			href: localizedPath(language, '/projects/mouse-game')
+			id: 'crop-guardian',
+			lines: ['Crop', 'Guardian'],
+			href: '/projects/crop-guardian',
+			colors: projectCardColors['crop-guardian'],
+			x: 443,
+			y: 430,
+			fontSize: 34
+		},
+		{
+			id: 'modding',
+			lines: spanish ? ['Modding de', 'Minecraft'] : ['Minecraft', 'Modding'],
+			href: '/projects/modding',
+			colors: { ...projectCardColors.modding, text: '#fff' },
+			x: 628,
+			y: 535,
+			fontSize: spanish ? 26.5 : 30
+		},
+		{
+			id: 'masked-approval',
+			lines: ['Masked', 'Approval'],
+			href: '/projects/masked-approval',
+			colors: { top: '#add38d', bottom: '#69945b' },
+			x: 329,
+			y: 579,
+			fontSize: 34
+		},
+		{
+			id: 'portfolio',
+			lines: spanish ? ['Web del', 'portfolio'] : ['Portfolio', 'Website'],
+			colors: { top: '#ede2c6', bottom: '#cdc2ac' },
+			x: 520,
+			y: 683,
+			fontSize: 34
+		},
+		{
+			id: 'mouse-game',
+			lines: ['Mouse', 'Game'],
+			href: '/projects/mouse-game',
+			colors: projectCardColors['mouse-game'],
+			x: 710,
+			y: 789,
+			fontSize: 38
+		},
+		{
+			id: 'all-projects',
+			lines: spanish ? ['Todos los', 'proyectos'] : ['All', 'Projects'],
+			href: '/projects',
+			colors: { top: '#2a4968', bottom: '#182e47', text: '#fff' },
+			x: 355,
+			y: 808,
+			width: 225,
+			fontSize: 44
+		},
+		{
+			id: 'hextrek',
+			lines: ['HexTrek'],
+			href: '/projects/hextrek',
+			colors: { ...projectCardColors.hextrek, text: '#fff' },
+			x: 665,
+			y: 954,
+			fontSize: 35
 		}
 	] satisfies {
-		text: string;
-		label?: string;
-		type: KeycapType;
-		left: number;
-		top: number;
-		image?: string;
+		id: string;
+		lines: [string, ...string[]];
 		href?: string;
+		colors: KeycapColors;
+		x: number;
+		y: number;
+		width?: number;
+		fontSize: number;
 	}[]);
 </script>
 
@@ -74,54 +115,24 @@
 	class="showcase-section"
 	aria-label={spanish ? 'Selección de proyectos' : 'Selected projects'}
 >
-	<div class="isometric-board">
-		{#each projects as project, index (index)}
-			<Keycap {...project} zIndex={index + 1} />
+	<svg class="isometric-board" viewBox="174 150 730 1164">
+		{#each projectKeys as { id, href, ...key } (id)}
+			<Keycap {...key} href={href ? localizedPath(language, href) : undefined} />
 		{/each}
-	</div>
+	</svg>
 </section>
 
 <style>
 	.showcase-section {
-		width: 100%;
-		padding: 6rem 0;
+		display: grid;
+		justify-items: center;
+		padding: clamp(3rem, 8vw, 6rem) 1rem;
 		background-color: var(--bg-primary);
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		overflow: hidden;
 	}
 
 	.isometric-board {
-		position: relative;
-		/* Base bounding box to contain the exact layout values provided above */
-		flex: 0 0 560px;
-		height: 330px;
-		transform-origin: center center;
-		/* Scale up the entire layout seamlessly depending on screen size */
-		transform: scale(1.3);
-	}
-
-	@media (max-width: 768px) {
-		.isometric-board {
-			transform: scale(0.9);
-		}
-	}
-
-	@media (max-width: 560px) {
-		.isometric-board {
-			transform: scale(0.8);
-		}
-	}
-
-	@media (max-width: 480px) {
-		.isometric-board {
-			transform: scale(0.65);
-		}
-	}
-	@media (max-width: 360px) {
-		.isometric-board {
-			transform: scale(0.55);
-		}
+		display: block;
+		width: min(100%, 724px);
+		height: auto;
 	}
 </style>

@@ -11,6 +11,14 @@ export const featuredProjects = [
 
 type FeaturedProject = (typeof featuredProjects)[number];
 
+export const projectCardColors = {
+	symbiosis: { top: '#1ad8a2', bottom: '#087556' },
+	'mouse-game': { top: '#ff2d75', bottom: '#991040' },
+	'crop-guardian': { top: '#edbb00', bottom: '#874900' },
+	modding: { top: '#7c3be8', bottom: '#3e1891' },
+	hextrek: { top: '#3855ff', bottom: '#1527a0' }
+} satisfies Record<FeaturedProject, { top: string; bottom: string }>;
+
 export function projectCards(language: Language) {
 	const cards = {
 		modding: {
@@ -22,7 +30,6 @@ export function projectCards(language: Language) {
 				language === 'es'
 					? 'Un mod de Minecraft Java con navegación a caballo e interfaz integradas en una red de caminos.'
 					: 'Minecraft Java mod integrating assisted horseback navigation and UI into an existing road network.',
-			bgGradient: 'linear-gradient(180deg, #7c3be8 0%, #3e1891 100%)',
 			tagBgColor: '#d5b8ff',
 			tagTextColor: '#2b0060',
 			buttonBgColor: '#4e21ab',
@@ -40,7 +47,6 @@ export function projectCards(language: Language) {
 				language === 'es'
 					? 'Arcade 3D con IA de máquinas de estados, navegación con NavMesh y recogida de objetos.'
 					: 'Fast-paced 3D arcade gameplay featuring state machine AI, NavMesh traversal, and object collection loops.',
-			bgGradient: 'linear-gradient(180deg, #ff2d75 0%, #991040 100%)',
 			tagBgColor: '#ffb8d2',
 			tagTextColor: '#50001c',
 			buttonBgColor: '#a81143',
@@ -58,7 +64,6 @@ export function projectCards(language: Language) {
 				language === 'es'
 					? 'Único programador de los sistemas de oleadas, progresión y reutilización de objetos.'
 					: 'End-to-end solo programming implementation covering object pooling, wave systems, and progression.',
-			bgGradient: 'linear-gradient(180deg, #edbb00 0%, #874900 100%)',
 			tagBgColor: '#fce476',
 			tagTextColor: '#5e3700',
 			buttonBgColor: '#a75d00',
@@ -73,7 +78,6 @@ export function projectCards(language: Language) {
 				language === 'es'
 					? 'Campos de flujo con ECS probados con 4.000 agentes y simulación de cintas por distancia.'
 					: 'Shared flow-field navigation benchmarked at 4,000 ECS agents, with distance-based conveyor simulation.',
-			bgGradient: 'linear-gradient(180deg, #1ad8a2 0%, #087556 100%)',
 			tagBgColor: '#a2f3dc',
 			tagTextColor: '#01402e',
 			buttonBgColor: '#0a8260',
@@ -88,7 +92,6 @@ export function projectCards(language: Language) {
 				language === 'es'
 					? 'Aplicación de exploración que registra los desplazamientos en una cuadrícula hexagonal local.'
 					: 'A privacy-first exploration app tracking real-world movements on a local hexagonal grid.',
-			bgGradient: 'linear-gradient(180deg, #3855ff 0%, #1527a0 100%)',
 			tagBgColor: '#b8c8ff',
 			tagTextColor: '#091452',
 			buttonBgColor: '#1d31b8',
@@ -102,14 +105,16 @@ export function projectCards(language: Language) {
 			characterSrc?: string;
 			tags: string[];
 			description: string;
-			bgGradient: string;
 			tagBgColor: string;
 			tagTextColor: string;
 			buttonBgColor: string;
 			buttonLink: `/projects/${FeaturedProject}`;
 		}
 	>;
-	return featuredProjects.map((id) => ({ id, ...cards[id] }));
+	return featuredProjects.map((id) => {
+		const { top, bottom } = projectCardColors[id];
+		return { id, ...cards[id], bgGradient: `linear-gradient(180deg, ${top} 0%, ${bottom} 100%)` };
+	});
 }
 
 export const evidence: {
