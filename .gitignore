@@ -26,3 +26,4 @@ vite.config.ts.timestamp-*
 # Cloudflare Pages local state
 /.wrangler/
 /symbiosis
+/resources
