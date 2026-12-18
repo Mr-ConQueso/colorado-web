@@ -58,8 +58,8 @@ export function projectCards(language: Language) {
 			characterSrc: '/images/projects/crop-guardian/BoneMarauder.png',
 			tags:
 				language === 'es'
-					? ['OPTIMIZACIÓN', 'ÚNICO PROGRAMADOR', 'NINTENDO 3DS']
-					: ['OPTIMIZATION', 'SOLO', 'NINTENDO 3DS'],
+					? ['UNITY', 'ÚNICO PROGRAMADOR', 'DEFENSA ARCADE']
+					: ['UNITY', 'SOLE PROGRAMMER', 'ARCADE DEFENSE'],
 			description:
 				language === 'es'
 					? 'Único programador de los sistemas de oleadas, progresión y reutilización de objetos.'
@@ -119,13 +119,11 @@ export function projectCards(language: Language) {
 
 export const evidence: {
 	mouseGame: { gameplay?: MediaAsset; navigation?: MediaAsset };
-	cropGuardian: { port?: MediaAsset };
 	modding: { gameplay?: MediaAsset; hud?: MediaAsset; releaseUrl?: `https://${string}` };
 	hextrek: { demo?: MediaAsset; apkUrl?: `https://${string}` };
 	maskedApproval: { gameplay?: MediaAsset };
 } = {
 	mouseGame: {},
-	cropGuardian: {},
 	modding: {},
 	hextrek: {},
 	maskedApproval: {}
