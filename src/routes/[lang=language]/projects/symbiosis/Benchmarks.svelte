@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Language } from '$lib/i18n/languages';
 	import { translations } from './copy';
-	import Icon from './Icon.svelte';
+	import BarChart from '$lib/components/case-study/BarChart.svelte';
 
 	let { language }: { language: Language } = $props();
 
@@ -28,46 +28,24 @@
 		measurements.map((row) => ({
 			label: `${copy[row.name]} · ${counts.format(row.agents)} ${copy.agents.toLowerCase()}`,
 			value: row.p99,
+			display: milliseconds.format(row.p99) + ' ms',
 			purple: row.name === 'barrier'
 		}))
 	);
 
 	const triangles = $derived([
-		{ label: copy.fullDetail, value: 1554337 },
-		{ label: copy.overview, value: 974689 }
+		{ label: copy.fullDetail, value: 1554337, display: counts.format(1554337) },
+		{ label: copy.overview, value: 974689, display: counts.format(974689) }
 	]);
 </script>
 
-{#snippet chart(
-	title: string,
-	values: { label: string; value: number; purple?: boolean }[],
-	maximum: number,
-	time = false
-)}
-	<figure class="chart">
-		<figcaption><Icon name="performance" />{title}</figcaption>
-		<ul>
-			{#each values as { label, value, purple } (label)}
-				<li>
-					<div class="value">
-						<span>{label}</span>
-						<strong>{time ? milliseconds.format(value) + ' ms' : counts.format(value)}</strong>
-					</div>
-					<div class="track" aria-hidden="true">
-						<span class="bar" class:purple style:width={`${(100 * value) / maximum}%`}></span>
-						{#if time}
-							<span class="budget" style:left={`${(100 * frameBudget) / maximum}%`}></span>
-						{/if}
-					</div>
-				</li>
-			{/each}
-		</ul>
-		{#if time}<p class="legend"><span aria-hidden="true"></span>{copy.budget}</p>{/if}
-	</figure>
-{/snippet}
-
 <div class="results">
-	{@render chart(copy.scaleChart, scaling, 18, true)}
+	<BarChart
+		title={copy.scaleChart}
+		rows={scaling}
+		maximum={18}
+		reference={{ value: frameBudget, label: copy.budget }}
+	/>
 	<div class="table-wrap">
 		<table>
 			<caption>{copy.table}</caption>
@@ -100,7 +78,7 @@
 <p>{copy.profiling}</p>
 
 <div class="conveyor-result">
-	{@render chart(copy.conveyorChart, triangles, 1600000)}
+	<BarChart title={copy.conveyorChart} rows={triangles} maximum={1600000} />
 	<p>{copy.conveyor}</p>
 </div>
 
@@ -115,7 +93,6 @@
 		align-items: start;
 		margin-block: 1.5rem;
 	}
-	.chart,
 	.table-wrap {
 		margin: 0;
 		min-width: 0;
@@ -123,83 +100,18 @@
 		border: 2px solid #272322;
 		box-shadow: var(--tile-shadow);
 		border-radius: 1rem;
-		background: #e1efed;
+		background: #f6e8b3;
 	}
-	.chart figcaption,
 	caption {
 		font-weight: 900;
 		line-height: 1.3;
 	}
-	.chart figcaption {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-	.chart figcaption :global(svg) {
-		flex-shrink: 0;
-	}
-	.conveyor-result .chart {
-		background: #eadcf6;
-	}
-	ul {
-		list-style: none;
-		padding: 0;
-		margin: 1rem 0 0;
-	}
-	li + li {
-		margin-top: 0.8rem;
-	}
-	.value {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.2rem 0.8rem;
-		font-size: 0.94rem;
-	}
-	.value strong,
-	table {
-		font-variant-numeric: tabular-nums;
-	}
-	.track {
-		position: relative;
-		height: 0.7rem;
-		margin-top: 0.32rem;
-		border-radius: 0.25rem;
-		background: #fffaf3;
-	}
-	.bar {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: #117968;
-	}
-	.purple {
-		background: #744caf;
-	}
-	.budget {
-		position: absolute;
-		top: -0.15rem;
-		bottom: -0.15rem;
-		border-left: 2px dashed #332343;
-		transform: translateX(-1px);
-	}
-	.legend {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		margin: 0.85rem 0 0;
-		font-size: 0.85rem;
-	}
-	.legend span {
-		height: 1em;
-		border-left: 2px dashed #332343;
-	}
-	.table-wrap {
-		background: #f6e8b3;
+	.conveyor-result {
+		--chart-color: #eadcf6;
 	}
 	table {
 		width: 100%;
+		font-variant-numeric: tabular-nums;
 		border-collapse: collapse;
 	}
 	caption {

@@ -1,31 +1,22 @@
 <script lang="ts">
+	import '$lib/components/case-study/case-study.css';
 	import { page } from '$app/state';
-	import { languageFromPath } from '$lib/i18n/languages';
-	import ProjectMedia from '$lib/components/ProjectMedia.svelte';
-	import { translations } from './copy';
 	import Seo from '$lib/components/Seo.svelte';
+	import { languageFromPath } from '$lib/i18n/languages';
 	import Button from '$lib/components/generic/Button.svelte';
+	import Clip from '$lib/components/case-study/Clip.svelte';
+	import CodeBlock from '$lib/components/case-study/CodeBlock.svelte';
+	import Diagram from '$lib/components/case-study/Diagram.svelte';
+	import Icon, { type IconName } from '$lib/components/case-study/Icon.svelte';
+	import Benchmarks from './Benchmarks.svelte';
+	import { translations } from './copy';
 
 	const language = $derived(languageFromPath(page.url.pathname));
 	const copy = $derived(translations[language]);
-	const screenshots = [
-		'original-arena-combat',
-		'infested-field-hive-lord',
-		'weapon-shop-upgrade',
-		'campaign-clear',
-		'endless-results',
-		'touch-layout-emulated'
-	];
-	const screenshotPath = '/images/projects/crop-guardian/captures';
-	const reel = $derived({
-		kind: 'video' as const,
-		src: '/videos/crop-guardian-reel.mp4',
-		captions: {
-			src: `/videos/crop-guardian-reel.${language}.vtt`,
-			language,
-			label: language === 'es' ? 'Español' : 'English'
-		}
-	});
+	const images = '/images/projects/crop-guardian';
+	const captures = `${images}/captures`;
+	const loops = '/videos/crop-guardian/loops';
+	const reel = '/videos/crop-guardian-reel';
 
 	const defeatCode = `public void KillSelf()
 {
@@ -56,252 +47,244 @@
 	title="Crop Guardian | Nacho Colorado"
 	description={copy.description}
 	image="/images/social/crop-guardian-social.jpg"
-	imageAlt={copy.imageAlt}
+	imageAlt={copy.shareAlt}
 />
 
-<div class="project-page">
-	<div class="project-header container">
-		<div class="tags">
-			<span class="tag">Unity</span>
-			<span class="tag">C#</span>
-			<span class="tag">{copy.soloTag}</span>
-		</div>
-		<h1>Crop Guardian</h1>
-		<p class="lead">{copy.lead}</p>
-	</div>
+{#snippet still(
+	name: string,
+	details: { title: string; alt: string; caption: string },
+	width = 1440,
+	height = 1080
+)}
+	<figure class="still">
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- The link opens the original static image. -->
+		<a
+			class="figure-link"
+			href={`${captures}/${name}.png`}
+			aria-label={`${copy.media.openImage} · ${details.title}`}
+		>
+			<img
+				src={`${captures}/${name}.webp`}
+				alt={details.alt}
+				{width}
+				{height}
+				loading="lazy"
+				decoding="async"
+			/>
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		<figcaption><strong>{details.title}</strong><span>{details.caption}</span></figcaption>
+	</figure>
+{/snippet}
 
-	<ProjectMedia
-		hero
-		media={reel}
-		poster={`${screenshotPath}/original-arena-combat.webp`}
-		label={copy.videoLabel}
-		caption={copy.videoCaption}
+{#snippet loopClip(
+	name: 'original-field' | 'hive-lord' | 'weapon-upgrade',
+	poster: string,
+	details: { title: string; caption: string }
+)}
+	<Clip
+		{...details}
+		poster={`${captures}/${poster}.webp`}
+		sources={[{ src: `${loops}/${name}.mp4`, type: 'video/mp4' }]}
+		loop
+		related={[
+			{
+				href: `${loops}/${name}.gif`,
+				label: copy.media.openGif,
+				ariaLabel: `${copy.media.openGif} · ${details.title}`
+			},
+			{
+				href: `${captures}/${poster}.png`,
+				label: copy.media.openImage,
+				ariaLabel: `${copy.media.openImage} · ${details.title}`
+			}
+		]}
+	/>
+{/snippet}
+
+{#snippet systemDiagram(
+	name: 'waves' | 'progression',
+	details: { title: string; caption: string; alt: string }
+)}
+	<Diagram title={details.title} caption={details.caption}>
+		<img
+			src={`${images}/diagrams/${name}-${language}.svg`}
+			alt={details.alt}
+			width="480"
+			height={name === 'waves' ? 534 : 514}
+			loading="lazy"
+			decoding="async"
+		/>
+	</Diagram>
+{/snippet}
+
+{#snippet heading(icon: IconName, title: string)}
+	<h2 class="section-heading"><span class="section-icon"><Icon name={icon} /></span>{title}</h2>
+{/snippet}
+
+{#snippet jump(icon: IconName, href: `#${string}`, label: string)}
+	<Button {href} variant="drop" iconType="none" bgColor="var(--jump-color)" shadowColor="#272322">
+		<span class="jump-label"><Icon name={icon} />{label}</span>
+	</Button>
+{/snippet}
+
+<article class="container case-study crop-guardian">
+	<header class="project-header">
+		<div class="project-intro">
+			<p class="context">{copy.project}</p>
+			<h1>Crop Guardian</h1>
+			<p class="lead">{copy.lead}</p>
+			<ul class="tags" aria-label={copy.technologies}>
+				{#each ['Unity 6.3', 'C#', 'WebGL'] as tag (tag)}
+					<li>{tag}</li>
+				{/each}
+			</ul>
+		</div>
+		<dl class="facts">
+			<div>
+				<dt>{copy.role}</dt>
+				<dd>{copy.roleValue}</dd>
+			</div>
+			<div>
+				<dt>{copy.art}</dt>
+				<dd>{copy.artists}</dd>
+			</div>
+			<div>
+				<dt>{copy.platform}</dt>
+				<dd><a href="https://pro-historic.itch.io/crop-guardian">{copy.play}</a></dd>
+			</div>
+		</dl>
+	</header>
+
+	<nav class="contents" aria-label={copy.toc}>
+		{@render jump('overview', '#overview', copy.overview.shortTitle)}
+		{@render jump('navigation', '#waves', copy.waves.shortTitle)}
+		{@render jump('progression', '#progression', copy.progression.shortTitle)}
+		{@render jump('controls', '#browser', copy.browser.shortTitle)}
+		{@render jump('performance', '#performance', copy.performance.shortTitle)}
+	</nav>
+
+	<Clip
+		{...copy.media.reel}
+		poster={`${captures}/reel-poster.webp`}
+		sources={[{ src: reel + '.mp4', type: 'video/mp4' }]}
+		tracks={[
+			{ src: reel + '.en.vtt', language: 'en', label: 'English', default: language === 'en' },
+			{ src: reel + '.es.vtt', language: 'es', label: 'Español', default: language === 'es' }
+		]}
 	/>
 
-	<article class="container project-content">
-		<div class="sidebar">
-			<div class="meta-block">
-				<h2>{copy.role}</h2>
-				<p>{copy.roleValue}</p>
+	<section id="overview">
+		{@render heading('overview', copy.overview.title)}
+		<p>{copy.overview.context}</p>
+		<div class="contribution">
+			<h3>{copy.overview.contributionTitle}</h3>
+			<p>{copy.overview.contribution}</p>
+		</div>
+	</section>
+
+	<section id="waves">
+		{@render heading('navigation', copy.waves.title)}
+		<p>{copy.waves.campaign}</p>
+		<p>{copy.waves.navigation}</p>
+		<p>{copy.waves.defeat}</p>
+
+		<div class="bento">
+			<div class="narrow">
+				{@render systemDiagram('waves', copy.waves.diagram)}
 			</div>
-			<div class="meta-block">
-				<h2>{copy.art}</h2>
-				<p>{copy.artists}</p>
+			<div class="wide">
+				<CodeBlock title={copy.waves.codeTitle} code={defeatCode} language="C#" />
 			</div>
-			<div class="meta-block mt-4">
-				<Button
-					href="https://pro-historic.itch.io/crop-guardian"
-					target="_blank"
-					rel="noopener noreferrer"
-					variant="primary"
-					text={copy.play}
-					iconType="arrow-up-right"
-				/>
+			<div class="equal">
+				{@render loopClip('original-field', 'original-arena-combat', copy.media.farm)}
+			</div>
+			<div class="equal">
+				{@render loopClip('hive-lord', 'infested-field-hive-lord', copy.media.hive)}
 			</div>
 		</div>
 
-		<div class="main-content">
-			<h2>{copy.overviewTitle}</h2>
-			<p>{copy.overview}</p>
+		<h3>{copy.waves.audioTitle}</h3>
+		<p>{copy.waves.audio}</p>
+	</section>
 
-			<h2>{copy.wavesTitle}</h2>
-			<p>{copy.waves}</p>
-			<ol class="flow" aria-label={copy.wavesTitle}>
-				{#each copy.waveFlow as step (step)}
-					<li>{step}</li>
-				{/each}
-			</ol>
-			<p>{copy.pooling}</p>
-			<details>
-				<summary>{copy.enemyCode}</summary>
-				<pre><code>{defeatCode}</code></pre>
-			</details>
+	<section id="progression">
+		{@render heading('progression', copy.progression.title)}
+		<p>{copy.progression.rewards}</p>
+		<p>{copy.progression.shop}</p>
+		<p>{copy.progression.save}</p>
 
-			<h2>{copy.progressionTitle}</h2>
-			<p>{copy.progression}</p>
-			<ol class="flow" aria-label={copy.progressionTitle}>
-				{#each copy.rewardFlow as step (step)}
-					<li>{step}</li>
-				{/each}
-			</ol>
-			<details>
-				<summary>{copy.rewardCode}</summary>
-				<pre><code>{purchaseCode}</code></pre>
-			</details>
-
-			<div class="screenshots">
-				{#each screenshots as screenshot, i (screenshot)}
-					<ProjectMedia
-						media={{ kind: 'image', src: `${screenshotPath}/${screenshot}.webp` }}
-						label={copy.captures[i]}
-						caption={copy.captures[i]}
-					/>
-				{/each}
+		<div class="bento">
+			<div class="wide stack">
+				{@render loopClip('weapon-upgrade', 'weapon-shop-upgrade', copy.media.upgrade)}
+				<CodeBlock title={copy.progression.codeTitle} code={purchaseCode} language="C#" />
 			</div>
-
-			<h2>{copy.performanceTitle}</h2>
-			<p>{copy.performance}</p>
-
-			<h2>{copy.browserTitle}</h2>
-			<p>{copy.browser}</p>
-			<p>{copy.leaderboard}</p>
-			<p>
-				<a href="https://docs.unity.com/en-us/leaderboards/features">{copy.cloudLink}</a>
-			</p>
+			<div class="narrow">
+				{@render systemDiagram('progression', copy.progression.diagram)}
+			</div>
 		</div>
-	</article>
-</div>
+
+		<h3>{copy.progression.resultsTitle}</h3>
+		<div class="bento result-stills">
+			<div class="equal">{@render still('campaign-clear', copy.media.campaign)}</div>
+			<div class="equal">{@render still('endless-results', copy.media.endless)}</div>
+		</div>
+	</section>
+
+	<section id="browser">
+		{@render heading('controls', copy.browser.title)}
+		<p>{copy.browser.controls}</p>
+
+		<div class="bento">
+			<div class="wide">{@render still('touch-layout-emulated', copy.media.touch, 860, 393)}</div>
+			<div class="narrow browser-evidence">
+				<p>{copy.browser.verification}</p>
+				<h3>{copy.browser.leaderboardTitle}</h3>
+				<p>{copy.browser.leaderboard}</p>
+			</div>
+		</div>
+	</section>
+
+	<section id="performance">
+		{@render heading('performance', copy.performance.title)}
+		<p>{copy.performance.method}</p>
+		<Benchmarks {language} />
+	</section>
+</article>
 
 <style>
-	.project-page {
-		min-height: calc(100dvh - var(--header-height));
-		background-color: var(--bg-primary);
-		padding-bottom: 4rem;
+	.crop-guardian {
+		--accent: #825016;
+		--clip-color: var(--butter);
+		--clip-stage: #191826;
 	}
-
-	.project-header {
-		padding-block: clamp(2.5rem, 8vw, 6rem) 2rem;
+	.facts {
+		--mint: #f6e8b3;
 	}
-
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.5rem;
+	#waves {
+		--clip-color: var(--lilac);
 	}
-
-	.tag {
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		color: var(--accent-red);
-		background: rgba(216, 75, 69, 0.1);
-		padding: 0.25rem 0.6rem;
-		border-radius: 4px;
-		text-transform: uppercase;
-		font-weight: 800;
+	#progression {
+		--section-tint: var(--mint);
+		--clip-color: var(--mint);
 	}
-
-	.project-header h1 {
-		font-family: var(--font-rounded);
-		font-size: clamp(2.5rem, 5vw, 4rem);
-		font-weight: 900;
-		color: var(--text-primary);
-		margin: 0 0 0.5rem 0;
-		letter-spacing: -1px;
+	#browser {
+		--section-tint: var(--peach);
+		--still-color: var(--peach);
 	}
-
-	.lead {
-		font-size: 1.5rem;
-		color: var(--text-secondary);
+	#waves .bento,
+	#progression .bento {
+		--clip-ratio: 4 / 3;
+	}
+	.result-stills > div:first-child {
+		--still-color: var(--butter);
+	}
+	.result-stills > div:last-child {
+		--still-color: var(--lilac);
+	}
+	.browser-evidence p {
 		margin: 0;
-	}
-
-	.project-content {
-		display: grid;
-		grid-template-columns: 250px minmax(0, 1fr);
-		gap: 4rem;
-		align-items: start;
-	}
-
-	.meta-block {
-		margin-bottom: 2rem;
-	}
-
-	.meta-block h2 {
-		font-family: var(--font-rounded);
-		font-size: 0.9rem;
-		font-weight: 800;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
 		color: var(--text-secondary);
-		margin: 0 0 0.5rem 0;
-	}
-
-	.meta-block p {
-		font-family: var(--font-sans);
-		font-size: 1.05rem;
-		color: var(--text-primary);
-		margin: 0;
-	}
-
-	.mt-4 {
-		margin-top: 2rem;
-	}
-
-	.main-content {
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-
-	.main-content h2 {
-		font-family: var(--font-rounded);
-		font-size: 2rem;
-		font-weight: 800;
-		color: var(--text-primary);
-		margin: 3rem 0 1rem 0;
-	}
-
-	.main-content h2:first-child {
-		margin-top: 0;
-	}
-
-	.main-content p {
-		font-family: var(--font-sans);
-		font-size: 1.125rem;
-		line-height: 1.7;
-		color: var(--text-secondary);
-		margin: 0 0 1.5rem 0;
-	}
-
-	.screenshots {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-		gap: 1rem;
-		margin-block: 2rem;
-	}
-
-	.screenshots :global(figure) {
-		margin: 0;
-	}
-
-	.flow {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-		gap: 0.75rem;
-		padding: 0;
-		margin: 1.5rem 0;
-	}
-
-	.flow li {
-		list-style-position: inside;
-		padding: 0.875rem;
-		border: 1px solid #d5d1c8;
-		border-radius: 0.5rem;
-		color: var(--text-primary);
-		background: var(--bg-primary);
-	}
-
-	.flow li::marker {
-		font-weight: 800;
-		color: var(--accent-red);
-	}
-
-	summary {
-		cursor: pointer;
-		font-weight: 700;
-	}
-
-	pre {
-		padding: 1rem;
-		border: 1px solid #d5d1c8;
-		border-radius: 0.5rem;
-		overflow-x: auto;
-	}
-
-	@media (max-width: 900px) {
-		.project-content {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 2rem;
-		}
+		line-height: 1.65;
 	}
 </style>

@@ -5,6 +5,14 @@
 		$props();
 
 	const keywords = new Set([
+		'public',
+		'void',
+		'bool',
+		'if',
+		'else',
+		'true',
+		'false',
+		'null',
 		'static',
 		'return',
 		'using',

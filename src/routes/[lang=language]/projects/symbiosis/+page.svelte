@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '$lib/components/case-study/case-study.css';
 	import { page } from '$app/state';
 	import Seo from '$lib/components/Seo.svelte';
 	import { languageFromPath } from '$lib/i18n/languages';
@@ -7,9 +8,9 @@
 	import { translations } from './copy';
 	import { clips, symbiosisImages } from './media';
 	import Button from '$lib/components/generic/Button.svelte';
-	import CodeBlock from './CodeBlock.svelte';
+	import CodeBlock from '$lib/components/case-study/CodeBlock.svelte';
 	import Diagram from './Diagram.svelte';
-	import Icon, { type IconName } from './Icon.svelte';
+	import Icon, { type IconName } from '$lib/components/case-study/Icon.svelte';
 
 	const language = $derived(languageFromPath(page.url.pathname));
 	const copy = $derived(translations[language]);
@@ -255,218 +256,11 @@ float4 Composite(float4 sharp, float4 blurred, float mask)
 </article>
 
 <style>
-	:global(html:has(.case-study)) {
-		scroll-behavior: auto;
-	}
-
-	.case-study {
-		--ink: #252023;
-		--accent: #71398f;
-		--line: #272322;
-		--tile-shadow: 0 5px 0 #272322;
-		--mint: #d7eee3;
-		--lilac: #eadcf6;
-		--peach: #f9ded4;
-		--butter: #f6e8b3;
-		max-width: 1200px;
-		padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem) 2rem;
-	}
-	.project-header {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
-		gap: clamp(1.25rem, 4vw, 3rem);
-		align-items: end;
-	}
-	.context {
-		margin: 0 0 0.6rem;
-		color: var(--accent);
-		font-weight: 900;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		font-size: 0.82rem;
-	}
-	h1 {
-		margin: 0;
-		color: var(--ink);
-		font: 900 clamp(3rem, 8vw, 6.25rem)/0.97 var(--font-sans);
-		letter-spacing: -0.05em;
-	}
-	.lead {
-		max-width: 35ch;
-		margin: 1rem 0 0;
-		font-size: clamp(1.125rem, 2.8vw, 1.65rem);
-		line-height: 1.4;
-	}
-	.tags,
-	.reference-links {
-		padding: 0;
-		list-style: none;
-	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin: 1rem 0 0;
-	}
-	.tags li {
-		padding: 0.25rem 0.7rem;
-		border: 1px solid var(--ink);
-		border-radius: 2rem;
-		background: var(--lilac);
-		font-weight: 900;
-		font-size: 0.85rem;
-	}
-	.tags li:nth-child(3n + 2) {
-		background: var(--mint);
-	}
-	.tags li:nth-child(3n) {
-		background: var(--butter);
-	}
-	.facts {
-		margin: 0;
-		padding: 1rem 1.2rem;
-		border: 2px solid var(--line);
-		border-radius: 1rem;
-		background: var(--mint);
-		box-shadow: var(--tile-shadow);
-	}
-	.facts div + div {
-		margin-top: 0.75rem;
-	}
-	dt {
-		font-weight: 900;
-	}
-	dd {
-		margin: 0.15rem 0 0;
-		color: #383433;
-	}
-
-	.contents {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.8rem;
-		margin-block: 1.75rem 1.5rem;
-		--jump-color: var(--butter);
-	}
-	.contents :global(a) {
-		padding: 0.55rem 0.85rem;
-		min-height: 2.75rem;
-		text-decoration: none;
-	}
-	.contents :global(a:nth-child(even)) {
-		--jump-color: var(--lilac);
-	}
-	.contents :global(a:nth-child(3n)) {
-		--jump-color: var(--mint);
-	}
-	.jump-label {
-		display: flex;
-		align-items: center;
-		gap: 0.38rem;
-	}
-	.jump-label :global(svg) {
-		width: 1.05rem;
-		height: 1.05rem;
-	}
-
-	section {
-		--section-tint: var(--lilac);
-		margin-top: clamp(2.75rem, 7vw, 5rem);
-		padding-top: clamp(1.5rem, 4vw, 2.5rem);
-		border-top: 2px solid #ded5ce;
-	}
-	#overview,
-	#performance {
-		--section-tint: var(--butter);
-	}
 	#conveyors {
 		--section-tint: var(--mint);
 	}
 	#tilt-shift {
 		--section-tint: var(--peach);
-	}
-	.section-heading {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.7rem;
-		max-width: 32ch;
-		margin: 0 0 1rem;
-		font-size: clamp(1.65rem, 4vw, 2.9rem);
-		line-height: 1.08;
-		letter-spacing: -0.025em;
-	}
-	.section-icon {
-		display: grid;
-		flex: 0 0 auto;
-		place-items: center;
-		width: clamp(2rem, 5vw, 2.85rem);
-		aspect-ratio: 1;
-		background: var(--section-tint);
-		border: 2px solid var(--line);
-		border-radius: 0.65rem;
-		box-shadow: 0 3px 0 var(--line);
-		color: var(--ink);
-	}
-	.section-icon :global(svg) {
-		width: 60%;
-		height: auto;
-	}
-	h3 {
-		margin: 1.6rem 0 0.6rem;
-		font-size: clamp(1.2rem, 2.5vw, 1.45rem);
-		line-height: 1.25;
-	}
-	p {
-		max-width: 75ch;
-		color: var(--text-secondary);
-		line-height: 1.65;
-	}
-	section > p {
-		font-size: clamp(1rem, 1.35vw, 1.1rem);
-	}
-	a {
-		color: #57348a;
-		text-underline-offset: 0.22em;
-		font-weight: 700;
-	}
-	.contribution {
-		max-width: 77ch;
-		padding: 1rem 1.2rem;
-		border: 2px solid var(--line);
-		border-radius: 0.9rem;
-		background: var(--butter);
-		box-shadow: var(--tile-shadow);
-	}
-	.contribution h3 {
-		margin-top: 0;
-	}
-	.contribution p {
-		margin-bottom: 0;
-		color: #413421;
-	}
-
-	.bento {
-		display: grid;
-		grid-template-columns: repeat(12, minmax(0, 1fr));
-		gap: clamp(1rem, 2vw, 1.45rem);
-		margin-block: 1.75rem;
-		align-items: center;
-	}
-	.bento > div {
-		min-width: 0;
-	}
-	.wide {
-		grid-column: span 7;
-	}
-	.narrow {
-		grid-column: span 5;
-	}
-	.equal {
-		grid-column: span 6;
-	}
-	.stack {
-		display: grid;
-		gap: clamp(1rem, 2vw, 1.45rem);
 	}
 	.navigation-bento {
 		--clip-color: var(--lilac);
@@ -477,40 +271,6 @@ float4 Composite(float4 sharp, float4 blurred, float mask)
 	}
 	.tilt-bento > .equal:nth-child(2) {
 		--still-color: var(--lilac);
-	}
-
-	.still {
-		min-width: 0;
-		margin: 0;
-		border: 2px solid var(--line);
-		border-radius: 1rem;
-		background: var(--still-color, white);
-		box-shadow: var(--tile-shadow);
-	}
-	.still img {
-		width: 100%;
-		height: auto;
-		display: block;
-		border-radius: 0.85rem 0.85rem 0 0;
-	}
-	.figure-link {
-		display: block;
-		border-radius: 0.85rem 0.85rem 0 0;
-	}
-	.figure-link:focus-visible {
-		outline-offset: -4px;
-	}
-	figcaption {
-		padding: 0.75rem 0.95rem;
-		line-height: 1.5;
-	}
-	figcaption strong,
-	figcaption span {
-		display: block;
-	}
-	figcaption span {
-		margin-top: 0.2rem;
-		color: #463c46;
 	}
 
 	.zoom-panel {
@@ -548,23 +308,6 @@ float4 Composite(float4 sharp, float4 blurred, float mask)
 		border: solid #316350;
 		border-width: 2px 2px 0 0;
 		transform: translateY(-50%) rotate(45deg);
-	}
-	.reference-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1.3rem;
-		line-height: 1.55;
-	}
-	@media (max-width: 820px) {
-		.project-header {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.bento {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.bento > div {
-			grid-column: auto;
-		}
 	}
 	@media (max-width: 680px) {
 		.zoom-sequence {

@@ -4,6 +4,8 @@
 		| 'navigation'
 		| 'conveyors'
 		| 'tilt'
+		| 'progression'
+		| 'controls'
 		| 'performance'
 		| 'code'
 		| 'video';
@@ -38,6 +40,12 @@
 		/>
 	{:else if name === 'tilt'}
 		<circle cx="12" cy="12" r="9" /><path d="m6 5 5 7m9-4-9 4m5 7-5-7m-7 4 7-4" />
+	{:else if name === 'progression'}
+		<path d="M4 10h16v10H4zM7 10V6h10v4m-7 5h4" />
+	{:else if name === 'controls'}
+		<path
+			d="M8 7h8a4 4 0 0 1 4 3l1 5a2.5 2.5 0 0 1-4 2.5L15 16H9l-2 1.5A2.5 2.5 0 0 1 3 15l1-5a4 4 0 0 1 4-3Z M7 12h4m-2-2v4m7-2h.01m2 2h.01"
+		/>
 	{:else if name === 'performance'}
 		<path d="M4 20h16M7 16v-4m5 4V8m5 8V4" />
 	{:else if name === 'code'}

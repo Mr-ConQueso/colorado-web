@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" viewBox="0 0 480 534" role="img" aria-labelledby="title description">
+  <title id="title">Wave progression and enemy lifecycle</title>
+  <desc id="description">A wave rents a configured enemy. Defeat awards one reward, returns the enemy to the pool and updates wave progress. Crop contact ends the run and banks earnings.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8z" fill="#66519a"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#66519a" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+    <path d="M240 70V92"/>
+    <path d="M240 158V180"/>
+    <path d="M240 246V258H120V272"/>
+    <path d="M240 246V258H360V272"/>
+    <path d="M120 338V360"/>
+    <path d="M360 338V360"/>
+    <path d="M120 426V456"/>
+    <path d="M120 426V442H360V456"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#251b34">
+    <rect x="72" y="10" width="336" height="60" rx="12" fill="#f6e8b3" stroke="#916019" stroke-width="1.5"/>
+    <text x="240" y="36" font-size="18" font-weight="700">Campaign or Endless</text>
+    <text x="240" y="56" font-size="15" fill="#3e344c">Wave schedule or difficulty</text>
+    <rect x="72" y="98" width="336" height="60" rx="12" fill="#eadcf6" stroke="#695489" stroke-width="1.5"/>
+    <text x="240" y="124" font-size="18" font-weight="700">Rent a pooled enemy</text>
+    <text x="240" y="144" font-size="15" fill="#3e344c">Set target, health and visuals</text>
+    <rect x="72" y="186" width="336" height="60" rx="12" fill="#fffaf1" stroke="#695489" stroke-width="1.5"/>
+    <text x="240" y="212" font-size="18" font-weight="700">Move toward the crops</text>
+    <text x="240" y="232" font-size="15" fill="#3e344c">Ground NavMesh or flying movement</text>
+    <rect x="8" y="278" width="224" height="60" rx="12" fill="#d7eee3" stroke="#316350" stroke-width="1.5"/>
+    <text x="120" y="314" font-size="18" font-weight="700">Enemy defeated</text>
+    <rect x="248" y="278" width="224" height="60" rx="12" fill="#f9ded4" stroke="#954536" stroke-width="1.5"/>
+    <text x="360" y="314" font-size="18" font-weight="700">Enemy reaches crops</text>
+    <rect x="8" y="366" width="224" height="60" rx="12" fill="#f6e8b3" stroke="#916019" stroke-width="1.5"/>
+    <text x="120" y="392" font-size="18" font-weight="700">Award points and coins</text>
+    <text x="120" y="412" font-size="15" fill="#3e344c">Once per defeat</text>
+    <rect x="248" y="366" width="224" height="60" rx="12" fill="#f9ded4" stroke="#954536" stroke-width="1.5"/>
+    <text x="360" y="392" font-size="18" font-weight="700">Show loss</text>
+    <text x="360" y="412" font-size="15" fill="#3e344c">Bank earnings</text>
+    <rect x="8" y="462" width="224" height="60" rx="12" fill="#eadcf6" stroke="#695489" stroke-width="1.5"/>
+    <text x="120" y="488" font-size="18" font-weight="700">Return enemy</text>
+    <text x="120" y="508" font-size="15" fill="#3e344c">Ready for reuse</text>
+    <rect x="248" y="462" width="224" height="60" rx="12" fill="#d7eee3" stroke="#316350" stroke-width="1.5"/>
+    <text x="360" y="488" font-size="18" font-weight="700">Update wave progress</text>
+    <text x="360" y="508" font-size="15" fill="#3e344c">Next wave or results</text>
+  </g>
+</svg>
